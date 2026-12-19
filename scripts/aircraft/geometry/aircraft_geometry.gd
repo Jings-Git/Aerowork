@@ -30,7 +30,7 @@ func build(root: Node3D, config: AircraftConfiguration) -> void:
 	fin.rotation.z = PI * 0.5
 	_gear(root, "NoseGear", Vector3(0, -radius * 0.8, -half - n * 0.24))
 	var mounts := config.wing.get_engine_mount_transforms()
-	var engine := _engine(root, mounts[0])
+	var engine := _engine(root, mounts[0], config.engine.nacelle_radius_m)
 	var other := engine.duplicate() as Node3D
 	other.name = "RightEngine"
 	root.add_child(other)
@@ -74,10 +74,9 @@ func _wing(root: Node3D, label: String, side: int, wing: WingDefinition) -> void
 	_gear(root, label + "Gear", Vector3(mount.x * 0.63, wing_root.position.y, radius))
 
 
-func _engine(root: Node3D, mount: Transform3D) -> Node3D:
+func _engine(root: Node3D, mount: Transform3D, r: float) -> Node3D:
 	var engine := _group(root, "LeftEngine", mount.origin)
 	engine.transform = mount
-	var r := radius * 0.49
 	_tube(engine, "Nacelle", r, r * 0.82, r * 3.4, Vector3.ZERO, blue)
 	_tube(engine, "Lip", r, r, r * 0.18, Vector3.FORWARD * r * 1.79, silver)
 	_tube(engine, "Intake", r * 0.88, r * 0.88, r * 0.05, Vector3.FORWARD * r * 1.89, dark)

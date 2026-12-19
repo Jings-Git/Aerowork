@@ -5,6 +5,7 @@ extends Resource
 @export var component_id: StringName
 @export var display_name: String
 @export var thrust_kn: float
+@export var nacelle_radius_m: float = 0.784
 @export var mass_kg: float
 ## Reference fuel flow per engine; no flight-condition formula is implemented yet.
 @export var base_fuel_consumption_kg_per_hour: float

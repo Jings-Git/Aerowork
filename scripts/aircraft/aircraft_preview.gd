@@ -4,6 +4,8 @@ const Geometry = preload("res://scripts/aircraft/geometry/aircraft_geometry.gd")
 const DEFAULT_VARIANT = preload("res://data/aircraft/variants/aw_r90.tres")
 
 @export var configuration: AircraftConfiguration
+## Optional fixed framing for comparing dimensions during editing.
+var framing_extent_m := 0.0
 var _yaw: float
 var _pitch: float
 var _zoom: float
@@ -39,7 +41,8 @@ func _update_camera() -> void:
 	var extent := maxf(body.length_m, configuration.wing.span_m)
 	var target := Vector3.BACK * (body.tail_length_m - body.nose_length_m) * 0.5
 	var direction := Vector3(sin(_yaw) * cos(_pitch), sin(_pitch), -cos(_yaw) * cos(_pitch))
-	camera.size = extent * 1.08 * maxf(1.0, size.y / maxf(size.x, 1.0)) / _zoom
+	var frame := framing_extent_m if framing_extent_m > 0 else extent * 1.08
+	camera.size = frame * maxf(1.0, size.y / maxf(size.x, 1.0)) / _zoom
 	camera.look_at_from_position(target + direction * extent * 2.0, target)
 
 

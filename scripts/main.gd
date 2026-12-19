@@ -11,6 +11,7 @@ var week_label: Label
 var cash_label: Label
 var page_title: Label
 var page_text: Label
+var designer: Control
 
 
 func _ready() -> void:
@@ -161,6 +162,16 @@ func _update_header() -> void:
 
 func _show_page(page: String) -> void:
 	page_title.text = page.to_upper()
+	var designing := page == "Aircraft Design"
+	page_title.visible = not designing
+	page_text.visible = not designing
+	if designing and designer == null:
+		designer = preload("res://scenes/ui/aircraft_designer/aircraft_designer.tscn").instantiate()
+		var content := page_text.get_parent()
+		content.add_child(designer)
+		content.move_child(designer, page_text.get_index() + 1)
+	if designer != null:
+		designer.visible = designing
 
 	match page:
 		"Dashboard":
@@ -171,13 +182,6 @@ func _show_page(page: String) -> void:
 				+ "Employees: 18\n"
 				+ "Reputation: 10\n\n"
 				+ "Your first objective is to develop a regional jet."
-			)
-
-		"Aircraft Design":
-			page_text.text = (
-				"AIRCRAFT DESIGN DEPARTMENT\n\n"
-				+ "Design your first regional aircraft.\n"
-				+ "Fuselage, Wing and Engine modules will be available here."
 			)
 
 		"Factory":

@@ -1,0 +1,183 @@
+extends VBoxContainer
+
+const Estimates = preload("res://scripts/aircraft/performance/design_estimates.gd")
+const ENGINES = [
+	preload("res://data/components/engines/awe_65.tres"),
+	preload("res://data/components/engines/awe_72.tres"),
+]
+const ACCENT := Color("62d5df")
+const MUTED := Color("a2b7c9")
+
+var save_path := "user://aw_r90_design.tres"
+var config: AircraftConfiguration
+var length_input: SpinBox
+var diameter_input: SpinBox
+var span_input: SpinBox
+var engine := OptionButton.new()
+var status: Label
+var mass: Label
+var thrust: Label
+var flow: Label
+
+@onready var preview = $Workspace/View/AircraftPreview
+@onready var inputs := $Workspace/Panel/Scroll/Inputs
+@onready var toolbar := $Toolbar
+
+
+func _ready() -> void:
+	config = preview.configuration
+	preview.framing_extent_m = config.fuselage.length_m
+	$Workspace/Panel.add_theme_stylebox_override("panel", _style("192938", 12))
+	$Summary.add_theme_stylebox_override("panel", _style("192938", 12))
+	_label(toolbar, "Aircraft Design", 21, Color.WHITE)
+	_label(toolbar, config.display_name, 16, ACCENT)
+	status = _label(toolbar, "", 13, MUTED)
+	status.size_flags_horizontal = SIZE_EXPAND_FILL
+	status.clip_text = true
+	_button("Load Design", _load_design)
+	var save := _button("Save Design", _save_design)
+	save.add_theme_stylebox_override("normal", _style("106985", 8))
+	save.add_theme_stylebox_override("hover", _style("137f99", 8))
+
+	_label(inputs, "FUSELAGE", 13, ACCENT)
+	length_input = _dimension("Length", FuselageDefinition.LENGTH_RANGE_M)
+	diameter_input = _dimension("Diameter", FuselageDefinition.DIAMETER_RANGE_M)
+	inputs.add_child(HSeparator.new())
+	_label(inputs, "WING", 13, ACCENT)
+	span_input = _dimension("Span", WingDefinition.SPAN_RANGE_M)
+	inputs.add_child(HSeparator.new())
+	_label(inputs, "ENGINE", 13, ACCENT)
+	for preset in ENGINES:
+		engine.add_item("%s   /   %.0f kN" % [preset.component_id.to_upper().replace("_", "-"), preset.thrust_kn])
+	inputs.add_child(engine)
+	engine.item_selected.connect(_select_engine)
+
+	_label($Summary/Metrics, "PREDICTED", 12, ACCENT)
+	mass = _metric("Empty mass")
+	thrust = _metric("Total thrust")
+	flow = _metric("Ref. fuel flow")
+	_sync("New draft")
+
+
+func _dimension(title: String, limits: Vector2) -> SpinBox:
+	var row := HBoxContainer.new()
+	inputs.add_child(row)
+	_label(row, title, 14, Color.WHITE).size_flags_horizontal = SIZE_EXPAND_FILL
+	var field := SpinBox.new()
+	field.min_value = limits.x
+	field.max_value = limits.y
+	field.step = 0.1
+	field.suffix = "m"
+	field.custom_minimum_size.x = 106
+	row.add_child(field)
+	var slider := HSlider.new()
+	slider.custom_minimum_size.y = 16
+	slider.tooltip_text = "%.1f – %.1f m" % [limits.x, limits.y]
+	inputs.add_child(slider)
+	field.share(slider)
+	field.value_changed.connect(_edit)
+	return field
+
+
+func _edit(_value: float) -> void:
+	config.fuselage.length_m = length_input.value
+	config.fuselage.diameter_m = diameter_input.value
+	config.wing.span_m = span_input.value
+	_update("Unsaved")
+
+
+func _select_engine(index: int) -> void:
+	config.engine = ENGINES[index].duplicate(true)
+	_update("Unsaved")
+
+
+func _sync(message: String) -> void:
+	length_input.set_value_no_signal(config.fuselage.length_m)
+	diameter_input.set_value_no_signal(config.fuselage.diameter_m)
+	span_input.set_value_no_signal(config.wing.span_m)
+	for i in ENGINES.size():
+		if ENGINES[i].component_id == config.engine.component_id:
+			engine.select(i)
+	preview.configuration = config
+	_update(message)
+
+
+func _update(message: String) -> void:
+	preview.refresh()
+	Estimates.update(config)
+	var values := config.performance.predicted
+	mass.text = "%.0f kg" % values[&"empty_mass_kg"]
+	thrust.text = "%.0f kN" % values[&"total_thrust_kn"]
+	flow.text = "%.0f kg/h" % values[&"fuel_flow_kg_h"]
+	_status(message)
+
+
+func _status(message: String) -> void:
+	status.text = message
+	status.tooltip_text = message
+
+
+func _save_design() -> void:
+	var error := ResourceSaver.save(config, save_path)
+	_status("Saved" if error == OK else "Save failed: " + error_string(error))
+
+
+func _load_design() -> void:
+	if not FileAccess.file_exists(save_path):
+		_status("No saved design")
+		return
+	var draft := ResourceLoader.load(save_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as AircraftConfiguration
+	if not _supported(draft):
+		_status("Invalid design")
+		return
+	config = draft
+	_sync("Loaded")
+
+
+func _supported(draft: AircraftConfiguration) -> bool:
+	if not draft or draft.variant_id != config.variant_id or not draft.platform or not draft.performance:
+		return false
+	if not draft.fuselage or not draft.wing or not draft.engine:
+		return false
+	for pair in [[length_input, draft.fuselage.length_m], [diameter_input, draft.fuselage.diameter_m], [span_input, draft.wing.span_m]]:
+		if not is_finite(pair[1]) or pair[1] < pair[0].min_value or pair[1] > pair[0].max_value:
+			return false
+	for preset in ENGINES:
+		if preset.component_id == draft.engine.component_id:
+			return true
+	return false
+
+
+func _metric(title: String) -> Label:
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = SIZE_EXPAND_FILL
+	$Summary/Metrics.add_child(column)
+	_label(column, title, 13, MUTED)
+	return _label(column, "", 17, Color.WHITE)
+
+
+func _label(parent: Control, caption: String, pixels: int, tint: Color) -> Label:
+	var label := Label.new()
+	label.text = caption
+	label.add_theme_font_size_override("font_size", pixels)
+	label.add_theme_color_override("font_color", tint)
+	parent.add_child(label)
+	return label
+
+
+func _button(caption: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(116, 36)
+	button.add_theme_font_size_override("font_size", 14)
+	button.pressed.connect(action)
+	toolbar.add_child(button)
+	return button
+
+
+func _style(color: String, padding: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(color)
+	style.set_content_margin_all(padding)
+	style.set_corner_radius_all(4)
+	return style

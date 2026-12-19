@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EngineDefinition" format=3]
+
+[ext_resource type="Script" path="res://resources/components/engine_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+component_id = &"awe_72"
+display_name = "AeroWorks AWE-72 (fictional prototype)"
+thrust_kn = 72.0
+nacelle_radius_m = 0.86
+mass_kg = 1250.0
+base_fuel_consumption_kg_per_hour = 770.0
+purchase_cost_credits = 2700000
+interface_standard = &"aw_r_engine_mount_v1"
