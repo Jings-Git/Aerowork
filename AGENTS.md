@@ -57,3 +57,21 @@
 - Before each supported tool call, `.codex/hooks/pre_tool_use.py` reads `%USERPROFILE%\.codex\AGENTS.md` if present, then supplies those instructions followed by this required file as context.
 - If this file is missing, restore it outside the blocked session. Keep both files readable as UTF-8.
 - Review `.codex/hooks.json` and the script before trusting the hook. Update the absolute Windows paths if the checkout or Python runtime moves.
+
+### Internationalization & Localization
+
+AeroWorks shall use English as its primary development language, default application language, and fallback language.
+
+- All standard UI nodes must use English as the default value of their text properties.
+- Prefer Godot's native Automatic Translation mechanism.
+- Child UI nodes must inherit the Auto Translate Mode of their parent nodes by default.
+- Use the original English text as the translation key for standard static UI text whenever practical.
+- All newly introduced translatable text must be registered in the corresponding module's translation table.
+- Use stable, independent translation keys for complex dynamic text, engineering warnings, and long-form descriptions.
+- Use Godot's `TranslationServer` as the centralized mechanism for global language switching.
+- Do not implement redundant language-switching scripts for individual UI nodes.
+- Aircraft model designations, component IDs, airport codes, and raw domain data must remain language-independent and must not be translated.
+- Language settings must not affect business logic, simulation results, or saved game data.
+- UI layouts must accommodate variations in text length across supported languages.
+- During the MVP phase, prioritize English and Simplified Chinese while preserving extensibility for additional languages.
+- Do not reimplement internationalization functionality already provided by Godot.

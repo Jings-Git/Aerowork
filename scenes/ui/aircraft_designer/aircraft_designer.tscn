@@ -31,7 +31,7 @@ offset_top = -30.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.6, 0.74, 0.84, 1)
 theme_override_font_sizes/font_size = 12
-text = "Drag to orbit    /    Scroll to zoom    /    Right-click to reset"
+text = "ui.preview.hint"
 clip_text = true
 
 [node name="Panel" type="PanelContainer" parent="Workspace"]

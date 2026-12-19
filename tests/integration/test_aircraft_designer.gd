@@ -18,11 +18,11 @@ func _run() -> void:
 
 
 func _exercise(path: String) -> bool:
-	_press("Aircraft Design")
+	_press("ui.nav.designer")
 	var ui = main.designer
 	ui.save_path = path
-	_press("Load Design")
-	_check(ui.status.text == "No saved design", "Missing save reported")
+	_press("ui.designer.load")
+	_check(ui.status.text == "ui.designer.no_save", "Missing save reported")
 	var original := ui.config as AircraftConfiguration
 	var plane: Node3D = ui.preview.aircraft
 	var mount: Transform3D = plane.get_node("RightEngine").transform
@@ -41,17 +41,17 @@ func _exercise(path: String) -> bool:
 	_check(ui.thrust.text == "144 kN" and ui.flow.text == "1540 kg/h", "Preset updates predictions")
 	_check(plane.get_node("RightEngine").transform == mount and is_equal_approx(plane.get_node("RightEngine/Nacelle").mesh.top_radius, 0.86), "Engine changes in place")
 	_check(original.performance.measured.is_empty() and original.performance.declared.is_empty(), "Predictions only")
-	_press("Save Design")
-	_check(ui.status.text == "Saved" and FileAccess.file_exists(path), "Save to disk")
+	_press("ui.designer.save")
+	_check(ui.status.text == "ui.designer.saved" and FileAccess.file_exists(path), "Save to disk")
 	ui.length_input.value = 31
 	ui.engine.select(0)
 	ui.engine.item_selected.emit(0)
-	_press("Dashboard")
-	_press("Advance 1 Week")
+	_press("ui.nav.dashboard")
+	_press("ui.main.advance")
 	_check(not ui.visible and main.page_text.visible and main.week == 2, "Dashboard and week navigation")
-	_press("Aircraft Design")
+	_press("ui.nav.designer")
 	_check(ui.visible and ui.config.fuselage.length_m == 31, "Draft retained")
-	_press("Load Design")
+	_press("ui.designer.load")
 	_check(ui.config != original and ui.config == ui.preview.configuration, "Fresh configuration bound")
 	_check(ui.length_input.value == 36 and sliders[0].value == 36 and ui.engine.selected == 1, "Inputs restored")
 	_check(ui.thrust.text == "144 kN" and plane.get_node("CentralFuselage").mesh.height == 23, "Summary and preview restored")

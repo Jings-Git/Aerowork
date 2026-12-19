@@ -15,6 +15,7 @@ var diameter_input: SpinBox
 var span_input: SpinBox
 var engine := OptionButton.new()
 var status: Label
+var save_error := OK
 var mass: Label
 var thrust: Label
 var flow: Label
@@ -29,34 +30,34 @@ func _ready() -> void:
 	preview.framing_extent_m = config.fuselage.length_m
 	$Workspace/Panel.add_theme_stylebox_override("panel", _style("192938", 12))
 	$Summary.add_theme_stylebox_override("panel", _style("192938", 12))
-	_label(toolbar, "Aircraft Design", 21, Color.WHITE)
+	_label(toolbar, "ui.nav.designer", 21, Color.WHITE)
 	_label(toolbar, config.display_name, 16, ACCENT)
 	status = _label(toolbar, "", 13, MUTED)
 	status.size_flags_horizontal = SIZE_EXPAND_FILL
 	status.clip_text = true
-	_button("Load Design", _load_design)
-	var save := _button("Save Design", _save_design)
+	_button("ui.designer.load", _load_design)
+	var save := _button("ui.designer.save", _save_design)
 	save.add_theme_stylebox_override("normal", _style("106985", 8))
 	save.add_theme_stylebox_override("hover", _style("137f99", 8))
 
-	_label(inputs, "FUSELAGE", 13, ACCENT)
-	length_input = _dimension("Length", FuselageDefinition.LENGTH_RANGE_M)
-	diameter_input = _dimension("Diameter", FuselageDefinition.DIAMETER_RANGE_M)
+	_label(inputs, "ui.designer.fuselage", 13, ACCENT)
+	length_input = _dimension("ui.designer.length", FuselageDefinition.LENGTH_RANGE_M)
+	diameter_input = _dimension("ui.designer.diameter", FuselageDefinition.DIAMETER_RANGE_M)
 	inputs.add_child(HSeparator.new())
-	_label(inputs, "WING", 13, ACCENT)
-	span_input = _dimension("Span", WingDefinition.SPAN_RANGE_M)
+	_label(inputs, "ui.designer.wing", 13, ACCENT)
+	span_input = _dimension("ui.designer.span", WingDefinition.SPAN_RANGE_M)
 	inputs.add_child(HSeparator.new())
-	_label(inputs, "ENGINE", 13, ACCENT)
+	_label(inputs, "ui.designer.engine", 13, ACCENT)
 	for preset in ENGINES:
 		engine.add_item("%s   /   %.0f kN" % [preset.component_id.to_upper().replace("_", "-"), preset.thrust_kn])
 	inputs.add_child(engine)
 	engine.item_selected.connect(_select_engine)
 
-	_label($Summary/Metrics, "PREDICTED", 12, ACCENT)
-	mass = _metric("Empty mass")
-	thrust = _metric("Total thrust")
-	flow = _metric("Ref. fuel flow")
-	_sync("New draft")
+	_label($Summary/Metrics, "ui.designer.predicted", 12, ACCENT)
+	mass = _metric("ui.designer.empty_mass")
+	thrust = _metric("ui.designer.total_thrust")
+	flow = _metric("ui.designer.fuel_flow")
+	_sync("ui.designer.new_draft")
 
 
 func _dimension(title: String, limits: Vector2) -> SpinBox:
@@ -83,12 +84,12 @@ func _edit(_value: float) -> void:
 	config.fuselage.length_m = length_input.value
 	config.fuselage.diameter_m = diameter_input.value
 	config.wing.span_m = span_input.value
-	_update("Unsaved")
+	_update("ui.designer.unsaved")
 
 
 func _select_engine(index: int) -> void:
 	config.engine = ENGINES[index].duplicate(true)
-	_update("Unsaved")
+	_update("ui.designer.unsaved")
 
 
 func _sync(message: String) -> void:
@@ -112,26 +113,34 @@ func _update(message: String) -> void:
 	_status(message)
 
 
-func _status(message: String) -> void:
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and save_error != OK and status != null:
+		_status("", save_error)
+
+
+func _status(message: String, error: Error = OK) -> void:
+	save_error = error
+	if error != OK:
+		message = tr("ui.designer.save_failed").format({"code": error})
 	status.text = message
 	status.tooltip_text = message
 
 
 func _save_design() -> void:
 	var error := ResourceSaver.save(config, save_path)
-	_status("Saved" if error == OK else "Save failed: " + error_string(error))
+	_status("ui.designer.saved", error)
 
 
 func _load_design() -> void:
 	if not FileAccess.file_exists(save_path):
-		_status("No saved design")
+		_status("ui.designer.no_save")
 		return
 	var draft := ResourceLoader.load(save_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as AircraftConfiguration
 	if not _supported(draft):
-		_status("Invalid design")
+		_status("ui.designer.invalid")
 		return
 	config = draft
-	_sync("Loaded")
+	_sync("ui.designer.loaded")
 
 
 func _supported(draft: AircraftConfiguration) -> bool:

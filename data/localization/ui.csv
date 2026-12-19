@@ -1,0 +1,68 @@
+keys,en,zh_CN
+ui.language.selector,Language,语言
+ui.language.english,English,English
+ui.language.chinese,简体中文,简体中文
+ui.language.save_failed,Language preference could not be saved,无法保存语言偏好
+ui.main.company,COMPANY,公司
+ui.main.week,YEAR {year}  |  WEEK {week},第 {year} 年  |  第 {week} 周
+ui.main.cash,CASH  {amount},现金  {amount}
+ui.main.advance,Advance 1 Week,推进一周
+ui.nav.dashboard,Dashboard,概览
+ui.nav.designer,Aircraft Design,飞机设计
+ui.nav.factory,Factory,工厂
+ui.nav.research,Research,研发
+ui.nav.contracts,Contracts,合同
+ui.nav.finance,Finance,财务
+ui.dashboard.body,"Welcome to AeroWorks.
+
+Your aircraft manufacturing company is ready.
+
+Starting Capital: {capital}
+Employees: {employees}
+Reputation: {reputation}
+
+Your first objective is to develop a regional jet.","欢迎来到 AeroWorks。
+
+你的飞机制造公司已准备就绪。
+
+初始资金：{capital}
+员工人数：{employees}
+声誉：{reputation}
+
+首个目标是研制一款支线喷气客机。"
+ui.factory.body,"FACTORY MANAGEMENT
+
+Manage four fixed production stations.
+Fuselage Manufacturing
+Wing Manufacturing
+Final Assembly
+Quality Inspection","工厂管理
+
+管理四个固定生产工位。
+机身制造
+机翼制造
+总装
+质量检验"
+ui.research.body,Research and technology development.,研究与技术开发。
+ui.contracts.body,Airline orders and customer contracts.,航空公司订单与客户合同。
+ui.finance.body,"Company income, expenses and cash flow.",公司收入、支出与现金流。
+ui.designer.load,Load Design,载入设计
+ui.designer.save,Save Design,保存设计
+ui.designer.fuselage,FUSELAGE,机身
+ui.designer.length,Length,长度
+ui.designer.diameter,Diameter,直径
+ui.designer.wing,WING,机翼
+ui.designer.span,Span,翼展
+ui.designer.engine,ENGINE,发动机
+ui.designer.predicted,PREDICTED,预测值
+ui.designer.empty_mass,Empty mass,空重
+ui.designer.total_thrust,Total thrust,总推力
+ui.designer.fuel_flow,Ref. fuel flow,参考燃油流量
+ui.designer.new_draft,New draft,新草稿
+ui.designer.unsaved,Unsaved,未保存
+ui.designer.saved,Saved,已保存
+ui.designer.loaded,Loaded,已载入
+ui.designer.save_failed,Save failed (error {code}),保存失败（错误码 {code}）
+ui.designer.no_save,No saved design,暂无已保存的设计
+ui.designer.invalid,Invalid design,设计文件无效
+ui.preview.hint,Drag to orbit    /    Scroll to zoom    /    Right-click to reset,拖动旋转    /    滚轮缩放    /    右键重置视角

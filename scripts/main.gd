@@ -3,6 +3,14 @@ extends Control
 
 const STARTING_CASH: int = 50_000_000
 const WEEKLY_COST: int = 150_000
+const PAGES := {
+	&"dashboard": "ui.nav.dashboard",
+	&"designer": "ui.nav.designer",
+	&"factory": "ui.nav.factory",
+	&"research": "ui.nav.research",
+	&"contracts": "ui.nav.contracts",
+	&"finance": "ui.nav.finance",
+}
 
 var cash: int = STARTING_CASH
 var week: int = 1
@@ -12,12 +20,16 @@ var cash_label: Label
 var page_title: Label
 var page_text: Label
 var designer: Control
+var current_page: StringName
+var language := OptionButton.new()
+
+@onready var localization := get_node("/root/LocalizationManager")
 
 
 func _ready() -> void:
 	_build_ui()
 	_update_header()
-	_show_page("Dashboard")
+	_show_page(&"dashboard")
 	connection_test()
 
 
@@ -71,6 +83,13 @@ func _build_ui() -> void:
 	cash_label = Label.new()
 	header_row.add_child(cash_label)
 
+	language.tooltip_text = "ui.language.selector"
+	for locale in localization.LANGUAGES:
+		language.add_item(localization.LANGUAGES[locale])
+		language.set_item_metadata(language.item_count - 1, locale)
+	language.item_selected.connect(_select_language)
+	header_row.add_child(language)
+
 	# Main body
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -94,21 +113,12 @@ func _build_ui() -> void:
 	sidebar_margin.add_child(sidebar)
 
 	var nav_title := Label.new()
-	nav_title.text = "COMPANY"
+	nav_title.text = "ui.main.company"
 	sidebar.add_child(nav_title)
 
-	var pages := [
-		"Dashboard",
-		"Aircraft Design",
-		"Factory",
-		"Research",
-		"Contracts",
-		"Finance"
-	]
-
-	for page in pages:
+	for page in PAGES:
 		var button := Button.new()
-		button.text = page
+		button.text = PAGES[page]
 		button.custom_minimum_size = Vector2(0, 42)
 		button.pressed.connect(_show_page.bind(page))
 		sidebar.add_child(button)
@@ -130,6 +140,7 @@ func _build_ui() -> void:
 	content_margin.add_child(content)
 
 	page_title = Label.new()
+	page_title.uppercase = true
 	page_title.add_theme_font_size_override("font_size", 28)
 	content.add_child(page_title)
 
@@ -147,22 +158,47 @@ func _build_ui() -> void:
 	footer.add_child(footer_spacer)
 
 	var advance_button := Button.new()
-	advance_button.text = "Advance 1 Week"
+	advance_button.text = "ui.main.advance"
 	advance_button.custom_minimum_size = Vector2(180, 44)
 	advance_button.pressed.connect(_advance_week)
 	footer.add_child(advance_button)
 
 
+func _select_language(index: int) -> void:
+	var error: Error = localization.set_language(language.get_item_metadata(index))
+	language.tooltip_text = "ui.language.selector" if error == OK else "ui.language.save_failed"
+	if error != OK:
+		push_warning(error_string(error))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and week_label != null:
+		_update_header()
+		if current_page == &"dashboard":
+			_update_dashboard()
+
+
 func _update_header() -> void:
-	week_label.text = "YEAR 1  |  WEEK %02d" % week
-	cash_label.text = "CASH  $%.2fM" % (
-		float(cash) / 1_000_000.0
-	)
+	week_label.text = tr("ui.main.week").format({"year": 1, "week": "%02d" % week})
+	cash_label.text = tr("ui.main.cash").format({"amount": "$%.2fM" % (float(cash) / 1_000_000.0)})
+	for index in language.item_count:
+		if language.get_item_metadata(index) == TranslationServer.get_locale():
+			language.select(index)
 
 
-func _show_page(page: String) -> void:
-	page_title.text = page.to_upper()
-	var designing := page == "Aircraft Design"
+func _update_dashboard() -> void:
+	var capital := str(STARTING_CASH)
+	for index in range(capital.length() - 3, 0, -3):
+		capital = capital.insert(index, ",")
+	page_text.text = tr("ui.dashboard.body").format({
+		"capital": "$" + capital, "employees": 18, "reputation": 10,
+	})
+
+
+func _show_page(page: StringName) -> void:
+	current_page = page
+	page_title.text = PAGES[page]
+	var designing := page == &"designer"
 	page_title.visible = not designing
 	page_text.visible = not designing
 	if designing and designer == null:
@@ -174,34 +210,16 @@ func _show_page(page: String) -> void:
 		designer.visible = designing
 
 	match page:
-		"Dashboard":
-			page_text.text = (
-				"Welcome to AeroWorks.\n\n"
-				+ "Your aircraft manufacturing company is ready.\n\n"
-				+ "Starting Capital: $50,000,000\n"
-				+ "Employees: 18\n"
-				+ "Reputation: 10\n\n"
-				+ "Your first objective is to develop a regional jet."
-			)
-
-		"Factory":
-			page_text.text = (
-				"FACTORY MANAGEMENT\n\n"
-				+ "Manage four fixed production stations.\n"
-				+ "Fuselage Manufacturing\n"
-				+ "Wing Manufacturing\n"
-				+ "Final Assembly\n"
-				+ "Quality Inspection"
-			)
-
-		"Research":
-			page_text.text = "Research and technology development."
-
-		"Contracts":
-			page_text.text = "Airline orders and customer contracts."
-
-		"Finance":
-			page_text.text = "Company income, expenses and cash flow."
+		&"dashboard":
+			_update_dashboard()
+		&"factory":
+			page_text.text = "ui.factory.body"
+		&"research":
+			page_text.text = "ui.research.body"
+		&"contracts":
+			page_text.text = "ui.contracts.body"
+		&"finance":
+			page_text.text = "ui.finance.body"
 
 
 func _advance_week() -> void:
