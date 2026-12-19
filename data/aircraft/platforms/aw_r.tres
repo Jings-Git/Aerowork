@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AircraftPlatformDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/aircraft/aircraft_platform_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+platform_id = &"aw_r"
+display_name = "AW-R"
+data_note = "Fictional regional jet platform. All dimensions, engine data and costs are prototype game-balance values, not real-world aircraft specifications."
+fixed_tail_id = &"aw_r_fixed_tail_v1"
+fixed_landing_gear_id = &"aw_r_fixed_landing_gear_v1"
+reserved_variant_ids = Array[StringName]([&"aw_r110", &"aw_r90lr"])

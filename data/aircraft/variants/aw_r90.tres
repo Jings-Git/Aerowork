@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AircraftVariantDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://resources/aircraft/aircraft_variant_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/aircraft/platforms/aw_r.tres" id="2"]
+[ext_resource type="Resource" path="res://data/components/fuselages/aw_r90_fuselage.tres" id="3"]
+[ext_resource type="Resource" path="res://data/components/wings/aw_r_standard_wing.tres" id="4"]
+[ext_resource type="Resource" path="res://data/components/engines/awe_65.tres" id="5"]
+
+[resource]
+script = ExtResource("1")
+variant_id = &"aw_r90"
+display_name = "AW-R90"
+platform = ExtResource("2")
+fuselage = ExtResource("3")
+wing = ExtResource("4")
+engine = ExtResource("5")

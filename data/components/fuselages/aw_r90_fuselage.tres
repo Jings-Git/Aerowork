@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FuselageDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/components/fuselage_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+component_id = &"aw_r90_fuselage"
+display_name = "AW-R90 Fuselage (fictional prototype)"
+nose_length_m = 6.0
+central_length_m = 19.0
+tail_length_m = 7.0
+diameter_m = 3.2
+window_spacing_m = 0.8
+seat_pitch_m = 0.8
+cabin_front_clearance_m = 2.2
+cabin_rear_clearance_m = 2.2
+seats_per_row = 5
+cabin_layout_id = &"fixed_2_plus_3"

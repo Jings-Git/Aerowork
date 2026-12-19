@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EngineDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/components/engine_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+component_id = &"awe_65"
+display_name = "AeroWorks AWE-65 (fictional prototype)"
+thrust_kn = 65.0
+mass_kg = 1100.0
+base_fuel_consumption_kg_per_hour = 700.0
+purchase_cost_credits = 2400000
+interface_standard = &"aw_r_engine_mount_v1"
