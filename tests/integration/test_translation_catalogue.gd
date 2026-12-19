@@ -34,7 +34,8 @@ func _validate() -> bool:
 		if row.size() == 1 and row[0].is_empty():
 			continue
 		var key := row[0]
-		_require(valid.search(key) != null, "Invalid key: " + key)
+		var english_key := row.size() > 1 and key == row[1] and not key.begins_with("ui.") and not "{" in key
+		_require(english_key or valid.search(key) != null, "Invalid key: " + key)
 		_require(not keys.has(key), "Duplicate key: " + key)
 		if row.size() != header.size():
 			_require(false, "Missing or extra translation column: " + key)
@@ -58,9 +59,9 @@ func _validate() -> bool:
 			_require(translation != null and translation.get_message(key) == value, "Missing or stale import: " + context)
 
 	var references := {}
-	var pattern := RegEx.create_from_string("[\"'](ui\\.[^\"'\\n]*)[\"']")
+	var pattern := RegEx.create_from_string("[\"']([^\"'\\n]*)[\"']")
 	for folder in ["res://scripts", "res://scenes", "res://resources", "res://data"]:
-		if not _scan(folder, pattern, references):
+		if not _scan(folder, pattern, references, keys):
 			return false
 	for key in references:
 		_require(keys.has(key), "Unknown key %s in %s" % [key, references[key]])
@@ -70,15 +71,17 @@ func _validate() -> bool:
 	return not keys.is_empty()
 
 
-func _scan(folder: String, pattern: RegEx, references: Dictionary) -> bool:
+func _scan(folder: String, pattern: RegEx, references: Dictionary, keys: Dictionary) -> bool:
 	for directory in DirAccess.get_directories_at(folder):
-		if not _scan(folder.path_join(directory), pattern, references):
+		if not _scan(folder.path_join(directory), pattern, references, keys):
 			return false
 	for file in DirAccess.get_files_at(folder):
 		if file.get_extension() in ["gd", "tscn", "tres"]:
 			var path := folder.path_join(file)
 			for result in pattern.search_all(FileAccess.get_file_as_string(path)):
-				references[result.get_string(1)] = path
+				var key := result.get_string(1)
+				if key.begins_with("ui.") or keys.has(key):
+					references[key] = path
 	return true
 
 

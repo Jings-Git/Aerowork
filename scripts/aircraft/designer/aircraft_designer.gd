@@ -65,9 +65,10 @@ func _dimension(title: String, limits: Vector2) -> SpinBox:
 	inputs.add_child(row)
 	_label(row, title, 14, Color.WHITE).size_flags_horizontal = SIZE_EXPAND_FILL
 	var field := SpinBox.new()
-	field.min_value = limits.x
-	field.max_value = limits.y
 	field.step = 0.1
+	# Vector2 stores 3.6 as 3.5999999. Align the bounds, never round the loaded draft.
+	field.min_value = snappedf(limits.x, field.step)
+	field.max_value = snappedf(limits.y, field.step)
 	field.suffix = "m"
 	field.custom_minimum_size.x = 106
 	row.add_child(field)

@@ -28,7 +28,18 @@ func _exercise(manager: Node, save_path: String) -> bool:
 	root.add_child(main)
 	_check(main.week_label.text == "YEAR 1  |  WEEK 01", "Default English")
 	main._advance_week()
+	var nav := {}
+	for button in main.find_children("*", "Button", true, false):
+		nav[button.text] = button
+	var settings_button: Button = nav["Settings"]
+	for key in ["ui.nav.dashboard", "ui.nav.designer"]:
+		_check(settings_button.get_parent() == nav[key].get_parent() and settings_button.custom_minimum_size == nav[key].custom_minimum_size, "Same sidebar and sizing as " + key)
+	settings_button.pressed.emit()
+	_check(main.language.is_visible_in_tree() and not main.page_text.visible, "Settings in content panel")
 	main.language.item_selected.emit(1)
+	_check(main.page_title.tr(main.page_title.text) == "设置", "Settings translated")
+	nav["ui.nav.dashboard"].pressed.emit()
+	_check(not main.settings.visible and main.page_text.visible, "Return to dashboard")
 	_check(TranslationServer.get_locale() == "zh_CN" and main.language.selected == 1, "Select Chinese")
 	_check(main.week_label.text == "第 1 年  |  第 02 周" and main.cash_label.text == "现金  $49.85M", "Formatted week and cash")
 	_check("员工人数：18" in main.page_text.text and "$50,000,000" in main.page_text.text, "Dashboard refreshed")
@@ -51,7 +62,10 @@ func _exercise(manager: Node, save_path: String) -> bool:
 	draft.performance.declared[&"sample"] = 13.0
 	var before := var_to_bytes_with_objects(draft)
 	_check(ui.status.tr(ui.status.text) == "未保存", "Chinese status")
+	settings_button.pressed.emit()
+	_check(not ui.visible and main.settings.visible, "Settings replaces designer")
 	main.language.item_selected.emit(0)
+	nav["ui.nav.designer"].pressed.emit()
 	_check(ui.status.tr(ui.status.text) == "Unsaved" and ui.visible, "Open designer refreshed")
 	_check(not before.is_empty() and ui.config == draft and before == var_to_bytes_with_objects(draft), "Draft and performance unchanged")
 	_check(model == ui.preview.aircraft.get_node("CentralFuselage"), "Preview not rebuilt")

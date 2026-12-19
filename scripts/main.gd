@@ -10,6 +10,7 @@ const PAGES := {
 	&"research": "ui.nav.research",
 	&"contracts": "ui.nav.contracts",
 	&"finance": "ui.nav.finance",
+	&"settings": "Settings",
 }
 
 var cash: int = STARTING_CASH
@@ -21,6 +22,7 @@ var page_title: Label
 var page_text: Label
 var designer: Control
 var current_page: StringName
+var settings := VBoxContainer.new()
 var language := OptionButton.new()
 
 @onready var localization := get_node("/root/LocalizationManager")
@@ -83,13 +85,6 @@ func _build_ui() -> void:
 	cash_label = Label.new()
 	header_row.add_child(cash_label)
 
-	language.tooltip_text = "ui.language.selector"
-	for locale in localization.LANGUAGES:
-		language.add_item(localization.LANGUAGES[locale])
-		language.set_item_metadata(language.item_count - 1, locale)
-	language.item_selected.connect(_select_language)
-	header_row.add_child(language)
-
 	# Main body
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -148,6 +143,8 @@ func _build_ui() -> void:
 	page_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	page_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(page_text)
+	content.add_child(settings)
+	_build_settings()
 
 	# Footer
 	var footer := HBoxContainer.new()
@@ -164,9 +161,26 @@ func _build_ui() -> void:
 	footer.add_child(advance_button)
 
 
+func _build_settings() -> void:
+	settings.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	settings.add_child(row)
+	var caption := Label.new()
+	caption.text = "Language"
+	row.add_child(caption)
+	language.custom_minimum_size.x = 150
+	language.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for locale in localization.LANGUAGES:
+		language.add_item(localization.LANGUAGES[locale])
+		language.set_item_metadata(language.item_count - 1, locale)
+	language.item_selected.connect(_select_language)
+	row.add_child(language)
+
+
 func _select_language(index: int) -> void:
 	var error: Error = localization.set_language(language.get_item_metadata(index))
-	language.tooltip_text = "ui.language.selector" if error == OK else "ui.language.save_failed"
+	language.tooltip_text = "" if error == OK else "ui.language.save_failed"
 	if error != OK:
 		push_warning(error_string(error))
 
@@ -200,7 +214,8 @@ func _show_page(page: StringName) -> void:
 	page_title.text = PAGES[page]
 	var designing := page == &"designer"
 	page_title.visible = not designing
-	page_text.visible = not designing
+	settings.visible = page == &"settings"
+	page_text.visible = not designing and not settings.visible
 	if designing and designer == null:
 		designer = preload("res://scenes/ui/aircraft_designer/aircraft_designer.tscn").instantiate()
 		var content := page_text.get_parent()

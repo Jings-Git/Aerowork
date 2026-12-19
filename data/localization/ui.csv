@@ -1,5 +1,6 @@
 keys,en,zh_CN
-ui.language.selector,Language,语言
+Settings,Settings,设置
+Language,Language,语言
 ui.language.english,English,English
 ui.language.chinese,简体中文,简体中文
 ui.language.save_failed,Language preference could not be saved,无法保存语言偏好

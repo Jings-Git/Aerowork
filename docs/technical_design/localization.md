@@ -1,12 +1,12 @@
 # AeroWorks 界面本地化
 
-顶栏语言菜单使用语言代码作为选项元数据。Autoload `LocalizationManager` 在启动时读取
+从左侧导航进入“设置”页面。选择语言立即生效并保存。语言菜单使用语言代码作为选项元数据。Autoload `LocalizationManager` 在启动时读取
 `user://localization.cfg` 的 `[interface]` 下的 `language`。缺失、不可读或不支持的设置回退到
 `en`。调用 `set_language(locale)` 会切换当前会话并返回偏好写入结果。语言文件与设计存档分开。
 
 ## 新增文本
 
-- 在 UTF-8 的 `data/localization/ui.csv` 添加一行。第一列使用 `ui.<模块>.<语义>`，
+- 在 UTF-8 的 `data/localization/ui.csv` 添加一行。简单静态文案优先使用英文原文作为键，例如 `Settings`。动态或长文本使用 `ui.<模块>.<语义>`，
   后两段使用小写 snake_case，例如 `ui.designer.empty_mass`。键名不含译文、语言代码或控件路径。
 - 同时填写 `en` 和 `zh_CN`。包含逗号或换行的字段用双引号包围。跨页面复用相同语义的键。
 - 固定文案直接给控件赋键，例如 `button.text = "ui.designer.save"`，由 Godot 自动刷新。
@@ -20,7 +20,7 @@
 
 在 CSV 末尾增加语言列和语言自称键，按列顺序更新管理器的 `LANGUAGES`。
 用 Godot 导入后，在项目翻译列表注册生成的 `.translation`。勿手改生成文件。
-使用目标机器的系统字体回退检查字形。新增语言后，在顶栏切换并重启，复查概览、设计器和状态提示。
+使用目标机器的系统字体回退检查字形。新增语言后，在设置中切换并重启，复查概览、设计器和状态提示。
 
 ```powershell
 godot --headless --path . --import

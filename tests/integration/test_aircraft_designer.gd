@@ -56,6 +56,32 @@ func _exercise(path: String) -> bool:
 	_check(ui.length_input.value == 36 and sliders[0].value == 36 and ui.engine.selected == 1, "Inputs restored")
 	_check(ui.thrust.text == "144 kN" and plane.get_node("CentralFuselage").mesh.height == 23, "Summary and preview restored")
 	_check(ui.preview.DEFAULT_VARIANT.fuselage.length_m == 32 and ui.preview.DEFAULT_VARIANT.engine.thrust_kn == 65, "Catalogue isolated")
+	return _exercise_limits(ui, sliders)
+
+
+func _exercise_limits(ui: Control, sliders: Array[Node]) -> bool:
+	for length_m in [29.0, 36.0]:
+		for diameter_m in [3.0, 3.6]:
+			for span_m in [22.0, 30.0]:
+				sliders[0].value = length_m
+				sliders[1].value = diameter_m
+				sliders[2].value = span_m
+				_press("ui.designer.save")
+				var saved: bool = ui.status.text == "ui.designer.saved"
+				ui.diameter_input.value = 3.2
+				_press("ui.designer.load")
+				var draft: AircraftConfiguration = ui.config
+				_check(saved and ui.status.text == "ui.designer.loaded"
+						and draft.fuselage.length_m == length_m and draft.fuselage.diameter_m == diameter_m
+						and draft.wing.span_m == span_m and ui.diameter_input.value == diameter_m,
+						"Round-trip boundary %.1f / %.1f / %.1f" % [length_m, diameter_m, span_m])
+
+	var active: AircraftConfiguration = ui.config
+	var invalid := active.duplicate(true) as AircraftConfiguration
+	invalid.fuselage.diameter_m = 3.61
+	_check(ResourceSaver.save(invalid, ui.save_path) == OK, "Write invalid test draft")
+	_press("ui.designer.load")
+	_check(ui.status.text == "ui.designer.invalid" and ui.config == active, "Reject diameter out of range without replacing draft")
 	return true
 
 
