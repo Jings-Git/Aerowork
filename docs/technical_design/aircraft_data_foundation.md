@@ -38,6 +38,12 @@ Godot 会缓存共享 Resource。应通过 `create_configuration()` 编辑配置
 
 统一坐标为 +X 向右、+Y 向上、-Z 向前，原点为固定机身参考点。`right_engine_mount_m` 相对该参考点，修改翼展不改变它。安装方法返回左、右两个变换，均为 `Basis.IDENTITY`，只改变 X 坐标符号。未来预览应对两侧实例化同一个 `configuration.engine.model_scene`，使用这些变换；不得使用负缩放。当前模型引用为空，不创建几何。
 
+## 性能计算扩展
+
+机翼新增从中心线到翼尖的四个工程弦长（m），发动机新增巡航 TSFC（kg/(N·s)）。AWE-65 和 AWE-72 的目录参考流量仍按每台 kg/h 保存。性能服务根据机身配置估算固定布局座位数量，不创建座位模型。
+
+使用 [Aircraft Performance Service](aircraft_performance_service.md) 计算设计摘要或指定工况的巡航需求。新模型配置和工况是独立资源，服务不修改下列性能记录。设计器适配器仅同步三项原有预测。
+
 ## 性能记录边界
 
 `predicted`、`measured`、`declared` 为三个独立的 `Dictionary[StringName, float]`，指标键包含单位。缺失键表示未知，不以 0 代替。仅完成测试的指标才能写入 `measured`；同时存在预测值和实测值时才有比较前提。本模块不计算差异或航程，也不自动用预测值填充实测值或声明值。`declared_estimated_metrics` 保存声明仍为估计值的指标键，后续声明编辑者需同步维护。

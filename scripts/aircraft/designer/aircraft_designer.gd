@@ -108,9 +108,9 @@ func _update(message: String) -> void:
 	preview.refresh()
 	Estimates.update(config)
 	var values := config.performance.predicted
-	mass.text = "%.0f kg" % values[&"empty_mass_kg"]
-	thrust.text = "%.0f kN" % values[&"total_thrust_kn"]
-	flow.text = "%.0f kg/h" % values[&"fuel_flow_kg_h"]
+	mass.text = "%.0f kg" % values[&"empty_mass_kg"] if values.has(&"empty_mass_kg") else "—"
+	thrust.text = "%.0f kN" % values[&"total_thrust_kn"] if values.has(&"total_thrust_kn") else "—"
+	flow.text = "%.0f kg/h" % values[&"fuel_flow_kg_h"] if values.has(&"fuel_flow_kg_h") else "—"
 	_status(message)
 
 

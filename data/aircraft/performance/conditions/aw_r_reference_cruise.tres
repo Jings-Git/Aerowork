@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AircraftFlightCondition" format=3]
+
+[ext_resource type="Script" path="res://resources/aircraft/aircraft_flight_condition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+air_density_kg_m3 = 0.4
+true_airspeed_m_s = 200.0
+payload_mass_kg = 8000.0
+fuel_mass_kg = 4000.0

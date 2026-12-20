@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AircraftPerformanceModelConfig" format=3]
+
+[ext_resource type="Script" path="res://resources/aircraft/aircraft_performance_model_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+model_id = &"aw_r"
+model_version = "1.0"
+fixed_mass_kg = 6500.0
+fuselage_mass_factor_kg_m2 = 78.0
+wing_mass_factor_kg_m = 185.0
+equivalent_skin_friction_coefficient = 0.003
+span_efficiency_factor = 0.8

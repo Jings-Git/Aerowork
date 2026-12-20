@@ -11,3 +11,4 @@ mass_kg = 1100.0
 base_fuel_consumption_kg_per_hour = 700.0
 purchase_cost_credits = 2400000
 interface_standard = &"aw_r_engine_mount_v1"
+cruise_tsfc_kg_per_n_s = 0.000014166666666666667

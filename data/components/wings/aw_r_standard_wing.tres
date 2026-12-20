@@ -11,3 +11,7 @@ extension_half_span_m = 7.0
 tip_half_span_m = 1.5
 engine_interface_standard = &"aw_r_engine_mount_v1"
 right_engine_mount_m = Vector3(3.8, -1.3, -1.0)
+root_chord_m = 6.08
+root_end_chord_m = 4.24
+extension_end_chord_m = 1.6
+tip_chord_m = 0.768
