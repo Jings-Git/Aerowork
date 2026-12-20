@@ -24,12 +24,12 @@ func exercise() -> bool:
 	for key in result.unavailable_metrics:
 		check(result.get_metric(key) == null, "No placeholder for %s" % key)
 	var v := result.metrics
-	near(v.parasite_drag_n, 9436.380364062, "AW-R90 parasite force")
-	near(v.induced_drag_n, 8492.55010139, "AW-R90 induced force")
-	near(v.required_cruise_thrust_n, 17928.93046545, "AW-R90 required force")
-	near(v.cruise_fuel_flow_kg_h, 914.375453738, "AW-R90 hourly cruise demand")
-	near(v.cruise_fuel_kg_km, 1.269965908, "AW-R90 kg/km")
-	near(v.cruise_fuel_kg_seat_km, 0.01411073231, "AW-R90 kg/seat-km")
+	near(v.parasite_drag_n, 18698.368145817, "AW-R90 parasite force")
+	near(v.induced_drag_n, 4285.878446323, "AW-R90 induced force")
+	near(v.required_cruise_thrust_n, 22984.24659214, "AW-R90 required force")
+	near(v.cruise_fuel_flow_kg_h, 1172.196576199, "AW-R90 hourly cruise demand")
+	near(v.cruise_fuel_kg_km, 1.126678754516669, "AW-R90 kg/km")
+	near(v.cruise_fuel_kg_seat_km, 0.012518652827962988, "AW-R90 kg/seat-km")
 	var traced := Service.calculate(design, condition, model, true)
 	check(traced.metrics == v and traced.intermediate_values == result.intermediate_values
 			and traced.warnings == result.warnings and traced.errors == result.errors
@@ -64,14 +64,14 @@ func exercise() -> bool:
 	check(not Service.calculate(null, condition, model).is_valid(), "Missing design")
 	check(not Service.calculate(design, null, model).is_valid(), "Missing condition")
 	check(not Service.calculate(design, condition, null).is_valid(), "Missing model")
-	condition.true_airspeed_m_s = 1e300
+	condition.cruise_mach = 1e300
 	var extreme := calculate()
 	check(not extreme.is_valid() and not extreme.has_metric(&"total_drag_n"), "Reject arithmetic overflow")
 
 	Estimates.update(design)
-	check(design.performance.predicted.size() == 4 and design.performance.predicted.existing == 12
+	check(design.performance.predicted.size() == 5 and design.performance.predicted.cruise_fuel_flow_kg_h == v.cruise_fuel_flow_kg_h and design.performance.predicted.existing == 12
 			and design.performance.measured.sample == 10 and design.performance.declared.sample == 11
-			and design.performance.declared_estimated_metrics.has(&"sample"), "Adapter touches only legacy keys")
+			and design.performance.declared_estimated_metrics.has(&"sample"), "Adapter updates catalogue and cruise predictions only")
 	design.engine.mass_kg = -1
 	Estimates.update(design)
 	check(not design.performance.predicted.has(&"empty_mass_kg"), "Invalid mass clears stale prediction")

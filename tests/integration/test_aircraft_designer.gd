@@ -28,17 +28,29 @@ func _exercise(path: String) -> bool:
 	var mount: Transform3D = plane.get_node("RightEngine").transform
 	var mass: String = ui.mass.text
 	var sliders: Array[Node] = ui.inputs.find_children("*", "HSlider", true, false)
+	_check(ui.flow.text == "1172 kg/h", "Reference cruise instead of catalogue flow")
+	ui.diameter_input.value = 3.6
+	_check(is_equal_approx(ui.span_input.value, 25.4) and original.wing.extension_half_span_m == 7,
+			"Diameter updates shared total span without changing extension")
+	_check(ui.flow.text == "1258 kg/h" and is_equal_approx(ui.span_input.max_value, 30.4), "Wide cruise and upper limit")
 	sliders[0].value = 99
 	ui.diameter_input.value = 0
+	_check(is_equal_approx(plane.get_node("RightEngine").position.x, mount.origin.x - 0.1), "Mount moves with diameter")
+	mount = plane.get_node("RightEngine").transform
+	var before_span: String = ui.flow.text
 	ui.span_input.value = 99
+	_check(ui.flow.text != before_span and plane.get_node("RightEngine").transform == mount, "Span changes flow without moving mounts")
 	_check(original.fuselage.length_m == 36 and original.fuselage.diameter_m == 3, "Fuselage limits")
-	_check(original.wing.span_m == 30, "Wing limit")
+	_check(is_equal_approx(original.wing_span_m, 29.8), "Wing limit")
 	_check(plane.get_node("CentralFuselage").mesh.height == 23 and plane.get_node("CentralFuselage").mesh.top_radius == 1.5, "Geometry follows controls")
-	_check(plane.get_node("RightWing/Wingtip").position.x == 13.5, "Wingtip moves")
+	_check(is_equal_approx(plane.get_node("RightWing/Wingtip").global_position.x, 13.4), "Wingtip moves")
 	_check(ui.mass.text != mass, "Predicted mass changes")
+	var before_engine: String = ui.flow.text
 	ui.engine.select(1)
 	ui.engine.item_selected.emit(1)
-	_check(ui.thrust.text == "144 kN" and ui.flow.text == "1540 kg/h", "Preset updates predictions")
+	_check(ui.thrust.text == "144 kN" and ui.flow.text != before_engine
+			and ui.flow.text == "%.0f kg/h" % original.performance.predicted.cruise_fuel_flow_kg_h
+			and original.performance.predicted.fuel_flow_kg_h == 1540, "Preset updates predictions")
 	_check(plane.get_node("RightEngine").transform == mount and is_equal_approx(plane.get_node("RightEngine/Nacelle").mesh.top_radius, 0.86), "Engine changes in place")
 	_check(original.performance.measured.is_empty() and original.performance.declared.is_empty(), "Predictions only")
 	_press("ui.designer.save")
@@ -56,13 +68,13 @@ func _exercise(path: String) -> bool:
 	_check(ui.length_input.value == 36 and sliders[0].value == 36 and ui.engine.selected == 1, "Inputs restored")
 	_check(ui.thrust.text == "144 kN" and plane.get_node("CentralFuselage").mesh.height == 23, "Summary and preview restored")
 	_check(ui.preview.DEFAULT_VARIANT.fuselage.length_m == 32 and ui.preview.DEFAULT_VARIANT.engine.thrust_kn == 65, "Catalogue isolated")
-	return _exercise_limits(ui, sliders)
+	return _exercise_limits(ui, sliders) and _legacy_drafts(ui)
 
 
 func _exercise_limits(ui: Control, sliders: Array[Node]) -> bool:
 	for length_m in [29.0, 36.0]:
 		for diameter_m in [3.0, 3.6]:
-			for span_m in [22.0, 30.0]:
+			for span_m in [18.8 + diameter_m, 26.8 + diameter_m]:
 				sliders[0].value = length_m
 				sliders[1].value = diameter_m
 				sliders[2].value = span_m
@@ -73,7 +85,7 @@ func _exercise_limits(ui: Control, sliders: Array[Node]) -> bool:
 				var draft: AircraftConfiguration = ui.config
 				_check(saved and ui.status.text == "ui.designer.loaded"
 						and draft.fuselage.length_m == length_m and draft.fuselage.diameter_m == diameter_m
-						and draft.wing.span_m == span_m and ui.diameter_input.value == diameter_m,
+						and is_equal_approx(draft.wing_span_m, span_m) and ui.diameter_input.value == diameter_m,
 						"Round-trip boundary %.1f / %.1f / %.1f" % [length_m, diameter_m, span_m])
 
 	var active: AircraftConfiguration = ui.config
@@ -82,6 +94,43 @@ func _exercise_limits(ui: Control, sliders: Array[Node]) -> bool:
 	_check(ResourceSaver.save(invalid, ui.save_path) == OK, "Write invalid test draft")
 	_press("ui.designer.load")
 	_check(ui.status.text == "ui.designer.invalid" and ui.config == active, "Reject diameter out of range without replacing draft")
+	return true
+
+
+func _legacy_drafts(ui: Control) -> bool:
+	for data in [[3.6, 22.0], [3.0, 30.0], [3.2, 25.0]]:
+		var old: AircraftConfiguration = ui.preview.DEFAULT_VARIANT.create_configuration()
+		old.fuselage.diameter_m = data[0]
+		old.wing.wall_mounted = false
+		old.wing.root_half_span_m = 4
+		old.wing.extension_half_span_m = data[1] / 2.0 - 5.5
+		old.wing.right_engine_mount_m.x = 3.8
+		old.wing.root_chord_m = 6.08
+		old.performance.measured[&"sample"] = 15
+		if data[1] == 25:
+			old.engine.cruise_tsfc_kg_per_n_s = 0
+			old.wing.root_chord_m = 0
+			old.wing.root_end_chord_m = 0
+			old.wing.extension_end_chord_m = 0
+			old.wing.tip_chord_m = 0
+		_check(ResourceSaver.save(old, ui.save_path) == OK, "Write old draft")
+		var digest := FileAccess.get_sha256(ui.save_path)
+		_press("ui.designer.load")
+		var migrated: AircraftConfiguration = ui.config
+		_check(ui.status.text == "ui.designer.loaded" and migrated.wing.wall_mounted
+				and is_equal_approx(migrated.wing_span_m, data[1]) and is_equal_approx(ui.span_input.value, data[1]),
+				"Preserve legacy total span %s" % data[1])
+		_check(not digest.is_empty() and digest == FileAccess.get_sha256(ui.save_path), "Migration is memory-only")
+		_check(is_equal_approx(migrated.wing.root_chord_m, 5.344)
+				and is_equal_approx(migrated.wing.right_engine_mount_m.x, 2.2)
+				and migrated.performance.measured.get(&"sample") == 15 and ui.flow.text != "—", "Legacy inputs restored")
+		_press("ui.designer.save")
+		_check(ui.status.text == "ui.designer.saved", "Explicit save migrated draft")
+		_press("ui.designer.load")
+		_check(ui.config != migrated and is_equal_approx(ui.config.wing_span_m, data[1])
+				and ui.config.wing.root_half_span_m == 2.4, "No repeat migration")
+		ui.span_input.value = 25
+		_check(ui.config.wing.legacy_exposed_limit_m == 0, "Manual span edit restores regular limits")
 	return true
 
 

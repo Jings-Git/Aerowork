@@ -10,17 +10,25 @@ static func installation(wing: WingDefinition, engine: EngineDefinition, result:
 	if engine.interface_standard.is_empty() or engine.interface_standard != wing.engine_interface_standard:
 		result.fail(&"engine.incompatible_interface")
 		return
-	var count := wing.get_engine_mount_transforms().size()
+	if not result.intermediate_values.has(&"diameter_m"):
+		return
+	var mounts := wing.get_engine_mount_transforms(result.intermediate_values[&"diameter_m"])
+	var count := mounts.size()
 	var mount := wing.right_engine_mount_m
-	if count != 2 or not mount.is_finite() or mount.x <= 0 or mount.x > wing.span_m * 0.5:
+	if count != 2 or not mount.is_finite() or mount.x <= 0 or mount.x > wing.root_half_span_m:
 		result.fail(&"engine.invalid_mounts")
+		return
+	if not is_finite(engine.nacelle_radius_m) or engine.nacelle_radius_m <= 0 or mount.x <= engine.nacelle_radius_m:
+		result.fail(&"engine.invalid_nacelle_clearance")
 		return
 	if not is_finite(engine.thrust_kn) or engine.thrust_kn <= 0:
 		result.fail(&"engine.invalid_rating")
 		return
 	var rating := count * engine.thrust_kn
 	if not result.publish(&"engine.installation", {&"total_thrust_kn": rating},
-			{&"engine_count": float(count), &"rated_thrust_n": rating * NEWTONS_PER_KN}):
+			{&"engine_count": float(count), &"rated_thrust_n": rating * NEWTONS_PER_KN,
+			&"right_engine_x_m": mounts[1].origin.x, &"nacelle_clearance_m": mount.x - engine.nacelle_radius_m},
+			[&"geometry.dimensions"]):
 		return
 	var reference := engine.base_fuel_consumption_kg_per_hour
 	if is_finite(reference) and reference > 0:

@@ -1,17 +1,18 @@
-[gd_resource type="Resource" script_class="WingDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WingDefinition" format=3 uid="uid://d1lc14edb8p8i"]
 
-[ext_resource type="Script" path="res://resources/components/wing_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://dey7hgro4yfrr" path="res://resources/components/wing_definition.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
+wall_mounted = true
 component_id = &"aw_r_standard_wing"
 display_name = "AW-R Standard Wing (fictional prototype)"
-root_half_span_m = 4.0
+root_half_span_m = 2.4
 extension_half_span_m = 7.0
 tip_half_span_m = 1.5
 engine_interface_standard = &"aw_r_engine_mount_v1"
-right_engine_mount_m = Vector3(3.8, -1.3, -1.0)
-root_chord_m = 6.08
+right_engine_mount_m = Vector3(2.2, -1.3, -1)
+root_chord_m = 5.344
 root_end_chord_m = 4.24
 extension_end_chord_m = 1.6
 tip_chord_m = 0.768

@@ -9,24 +9,25 @@ static func calculate(body: FuselageDefinition, wing: WingDefinition, result: Ai
 	if not _within(body.length_m, body.LENGTH_RANGE_M) or not _within(body.diameter_m, body.DIAMETER_RANGE_M):
 		result.fail(&"geometry.invalid_fuselage_dimensions")
 		return
-	if not _within(wing.span_m, wing.SPAN_RANGE_M):
+	if not wing.has_valid_span():
 		result.fail(&"geometry.invalid_span")
 		return
 	var radius := body.diameter_m * 0.5
 	if body.nose_length_m <= 0 or body.central_length_m <= 0 or body.tail_length_m <= 0:
 		result.fail(&"geometry.invalid_fuselage_segments")
 		return
-	if wing.root_half_span_m < radius or wing.extension_half_span_m < 0 or wing.tip_half_span_m <= 0:
+	if wing.root_half_span_m <= 0 or wing.extension_half_span_m < 0 or wing.tip_half_span_m <= 0:
 		result.fail(&"geometry.invalid_wing_segments")
 		return
 	# Cylindrical middle plus two cone lateral areas. No internal end caps.
 	var nose := sqrt(body.nose_length_m ** 2 + radius ** 2)
 	var tail := sqrt(body.tail_length_m ** 2 + radius ** 2)
 	result.publish(&"geometry.dimensions", {
+		&"wing_span_m": wing.total_span_m(body.diameter_m), &"exposed_wing_span_m": wing.exposed_span_m,
 		&"fuselage_frontal_area_m2": PI * radius ** 2,
 		&"fuselage_wetted_area_m2": PI * radius * (2 * body.central_length_m + nose + tail),
 	}, {
-		&"length_m": body.length_m, &"diameter_m": body.diameter_m, &"span_m": wing.span_m,
+		&"length_m": body.length_m, &"diameter_m": body.diameter_m,
 	})
 	_seats(body, result)
 	_planform(wing, radius, result)
@@ -67,15 +68,21 @@ static func _planform(wing: WingDefinition, radius: float, result: AircraftPerfo
 	var root := (a + b) * wing.root_half_span_m
 	var extension := (b + c) * wing.extension_half_span_m
 	var tip := (c + d) * wing.tip_half_span_m
-	var area := root + extension + tip
-	var side_chord := lerpf(a, b, radius / wing.root_half_span_m)
-	var exposed := area - radius * (a + side_chord)
+	var exposed := root + extension + tip
+	# Extend the linear root taper to the centreline for reference coefficients only.
+	var centre_chord := a + (a - b) * radius / wing.root_half_span_m
+	var virtual_area := radius * (a + centre_chord)
+	if centre_chord <= 0:
+		result.fail(&"geometry.invalid_centre_chord")
+		return
+	var area := exposed + virtual_area
 	if not is_finite(area) or not is_finite(exposed) or area <= 0 or exposed <= 0:
 		result.fail(&"geometry.invalid_wing_area")
 		return
 	result.publish(&"geometry.planform", {
 		&"wing_area_m2": area, &"wing_exposed_area_m2": exposed,
-		&"wing_wetted_area_m2": 2 * exposed, &"aspect_ratio": wing.span_m ** 2 / area,
+		&"wing_wetted_area_m2": 2 * exposed, &"aspect_ratio": result.metrics[&"wing_span_m"] ** 2 / area,
 	}, {
+		&"virtual_wing_area_m2": virtual_area,
 		&"root_area_m2": root, &"extension_area_m2": extension, &"tip_area_m2": tip,
 	}, [&"geometry.dimensions"])

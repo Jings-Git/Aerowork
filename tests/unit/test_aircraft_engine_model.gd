@@ -3,6 +3,7 @@ extends "res://tests/unit/performance_test_case.gd"
 
 func exercise() -> bool:
 	var result := AircraftPerformanceResult.new()
+	result.intermediate_values[&"diameter_m"] = 3.2
 	Service.EngineModel.installation(design.wing, design.engine, result)
 	result.metrics[&"total_drag_n"] = 10000
 	Service.EngineModel.cruise(design.engine, result)
@@ -23,8 +24,11 @@ func exercise() -> bool:
 	design.engine.interface_standard = &"unsupported"
 	check(not calculate().is_valid(), "Mismatched engine interface")
 	design.engine = VARIANT.engine.duplicate(true)
+	design.engine.nacelle_radius_m = 2.3
+	check(calculate().errors.has(&"engine.invalid_nacelle_clearance"), "Nacelle intersects fuselage")
+	design.engine = VARIANT.engine.duplicate(true)
 	design.wing.right_engine_mount_m.x = 0
-	check(not calculate().is_valid(), "Coincident engine mounts")
+	check(not calculate().is_valid(), "Invalid mount at fuselage wall")
 	design.wing = VARIANT.wing.duplicate(true)
 	design.engine = null
 	check(not calculate().has_metric(&"required_cruise_thrust_n"), "Missing engine")

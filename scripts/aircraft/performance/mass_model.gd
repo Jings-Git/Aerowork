@@ -18,7 +18,7 @@ static func empty(engine: EngineDefinition, model: AircraftPerformanceModelConfi
 		return
 	# Legacy game budget. Fixed equipment excludes shell, wing and installed engines.
 	var shell := model.fuselage_mass_factor_kg_m2 * inputs[&"length_m"] * inputs[&"diameter_m"]
-	var wing := model.wing_mass_factor_kg_m * inputs[&"span_m"]
+	var wing := model.wing_mass_factor_kg_m * result.metrics[&"exposed_wing_span_m"]
 	var engines := engine.mass_kg * inputs[&"engine_count"]
 	result.publish(&"mass.empty", {
 		&"estimated_structure_mass_kg": shell + wing, &"installed_engine_mass_kg": engines,

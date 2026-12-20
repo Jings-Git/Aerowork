@@ -29,7 +29,7 @@ func build(root: Node3D, config: AircraftConfiguration) -> void:
 	var fin := _panel(tail, "Fin", Vector3.BACK * t * 0.51, Vector3(t * 0.74, 0, t * 0.37), t * 0.68, t * 0.22, blue)
 	fin.rotation.z = PI * 0.5
 	_gear(root, "NoseGear", Vector3(0, -radius * 0.8, -half - n * 0.24))
-	var mounts := config.wing.get_engine_mount_transforms()
+	var mounts := config.get_engine_mount_transforms()
 	var engine := _engine(root, mounts[0], config.engine.nacelle_radius_m)
 	var other := engine.duplicate() as Node3D
 	other.name = "RightEngine"
@@ -39,7 +39,7 @@ func build(root: Node3D, config: AircraftConfiguration) -> void:
 		var label := "Left" if side < 0 else "Right"
 		_panel(tail, label + "Stabilizer", Vector3.BACK * t * 0.6, Vector3(side * t * 0.68, t * 0.09, t * 0.28), t * 0.42, t * 0.14, silver)
 		_windows(root, label, side, body)
-		_wing(root, label, side, config.wing)
+		_wing(root, label, side, config.wing, mounts[1 if side > 0 else 0].origin)
 
 
 func _windows(root: Node3D, label: String, side: int, body: FuselageDefinition) -> void:
@@ -57,21 +57,21 @@ func _windows(root: Node3D, label: String, side: int, body: FuselageDefinition) 
 		_mesh(row, "Window%d" % i, pane, Vector3.BACK * (i + 0.5) * body.window_spacing_m, dark)
 
 
-func _wing(root: Node3D, label: String, side: int, wing: WingDefinition) -> void:
-	var wing_root := _group(root, label + "Wing", Vector3.DOWN * radius * 0.28)
+func _wing(root: Node3D, label: String, side: int, wing: WingDefinition, mount: Vector3) -> void:
+	# Begin at the wall, retaining the original baseline sweep station.
+	var wing_root := _group(root, label + "Wing", Vector3(side * radius, 0, 0.448))
 	var start := Vector3.ZERO
 	var inner := Vector3(side * wing.root_half_span_m, 0, wing.root_half_span_m * 0.28)
 	var outer := inner + Vector3(side, 0.09, 0.43) * wing.extension_half_span_m
 	var tip := outer + Vector3(side, 0.32, 0.55) * wing.tip_half_span_m
-	_panel(wing_root, "Root", start, inner, radius * 3.8, radius * 2.65, silver)
-	_panel(wing_root, "Extension", inner, outer - inner, radius * 2.65, radius, white)
-	_panel(wing_root, "Wingtip", outer, tip - outer, radius, radius * 0.48, aqua)
-	var mount := wing.right_engine_mount_m
-	mount.x *= side
+	_panel(wing_root, "Root", start, inner, wing.root_chord_m, wing.root_end_chord_m, silver, 0.104)
+	_panel(wing_root, "Extension", inner, outer - inner, wing.root_end_chord_m, wing.extension_end_chord_m, white, 0.104)
+	_panel(wing_root, "Wingtip", outer, tip - outer, wing.extension_end_chord_m, wing.tip_chord_m, aqua, 0.104)
 	var pylon := BoxMesh.new()
-	pylon.size = Vector3(radius * 0.16, wing_root.position.y - mount.y, radius * 1.28)
-	_mesh(root, label + "Pylon", pylon, mount + Vector3(0, pylon.size.y * 0.5, radius * 0.45), silver)
-	_gear(root, label + "Gear", Vector3(mount.x * 0.63, wing_root.position.y, radius))
+	pylon.size = Vector3(0.256, wing_root.position.y - mount.y, 2.048)
+	_mesh(root, label + "Pylon", pylon, mount + Vector3(0, pylon.size.y * 0.5, 0.72), silver)
+	# Fixed gear track at the original AW-R station, independent of engine position.
+	_gear(root, label + "Gear", Vector3(side * 2.394, -radius * 0.28, radius))
 
 
 func _engine(root: Node3D, mount: Transform3D, r: float) -> Node3D:
@@ -110,12 +110,14 @@ func _tube(parent: Node3D, label: String, front: float, rear: float, length: flo
 
 
 # Join two rectangular chord sections. Reverse triangle winding on the left.
-func _panel(parent: Node3D, label: String, start: Vector3, delta: Vector3, inner: float, outer: float, paint: Material) -> Node3D:
+func _panel(parent: Node3D, label: String, start: Vector3, delta: Vector3, inner: float, outer: float, paint: Material, half_thickness := 0.0) -> Node3D:
+	if half_thickness == 0:
+		half_thickness = radius * 0.065
 	var points: Array[Vector3] = []
 	for end in 2:
 		var chord := inner if end == 0 else outer
 		for corner in [Vector2(-1,-1), Vector2(1,-1), Vector2(1,1), Vector2(-1,1)]:
-			points.append(delta * end + Vector3(0, corner.x * radius * 0.065, corner.y * chord * 0.5))
+			points.append(delta * end + Vector3(0, corner.x * half_thickness, corner.y * chord * 0.5))
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_smooth_group(-1)

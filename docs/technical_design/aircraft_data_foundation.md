@@ -34,15 +34,25 @@ var error := ResourceSaver.save(configuration, "user://my_aw_r90.tres")
 
 Godot 会缓存共享 Resource。应通过 `create_configuration()` 编辑配置；该方法复制平台与三个组件，并创建全新性能记录。直接修改 `load()` 返回的目录定义仍会修改内存中的共享对象，不能将它当作玩家设计。目录定义不是强制只读对象。
 
-数据单位：长度/间距为 m，推力为 kN，质量为 kg，基础燃油消耗为每台发动机 kg/h，采购成本为游戏 credits。机身 `length_m = nose_length_m + central_length_m + tail_length_m`；机翼 `span_m = 2 × (root_half_span_m + extension_half_span_m + tip_half_span_m)`，其中翼根半展长从机身中心线起算。两项仅为结构尺寸求和，不是气动性能公式。客舱前后留白从中央段内扣除；窗户和座位生成留待后续模块。
+长度与间距使用 m，推力使用 kN，质量使用 kg，目录流量使用单台 kg/h，采购成本使用游戏 credits。机身长度仍是三段之和。客舱留白从中央段内扣除。
 
-统一坐标为 +X 向右、+Y 向上、-Z 向前，原点为固定机身参考点。`right_engine_mount_m` 相对该参考点，修改翼展不改变它。安装方法返回左、右两个变换，均为 `Basis.IDENTITY`，只改变 X 坐标符号。未来预览应对两侧实例化同一个 `configuration.engine.model_scene`，使用这些变换；不得使用负缩放。当前模型引用为空，不创建几何。
+### 外壁安装与总翼展
+
+WingDefinition 的三段半展长从外壁起算，`exposed_span_m = 2 × (root_half_span_m + extension_half_span_m + tip_half_span_m)`。总翼展属于整机，用 `configuration.wing_span_m` 读写，等于外露展长加机身直径。写入时只调整延伸段。外露展长 18.8–26.8 m 对应直径 3.2 m 时总翼展 22–30 m。改变直径只平移两翼，设计器同步刷新数值和范围。相同设计的翼根半展长 2.4 m、基准延伸段 7 m、翼尖 1.5 m。
+
+坐标采用 +X 向右、+Y 向上、−Z 向前。right_engine_mount_m.x 为右侧外壁到发动机的正向偏移，默认 2.2 m。Y、Z 仍使用机身参考点，分别为 −1.3、−1.0 m。`configuration.get_engine_mount_transforms()` 返回左右对称的 X=±(d/2+偏移) 与相同 Basis.IDENTITY。吊架跟随安装点。主起落架横向位置独立保留在 ±2.394 m。延伸段变化不移动发动机。
+
+### 旧草稿兼容
+
+设计器使用 CACHE_MODE_IGNORE_DEEP 载入独立草稿。缺少 wall_mounted 标记的旧 AW-R 标准翼按历史中心线定义验证原总翼展 22–30 m。翼根减去原基准半径 1.6 m，在旧翼根插值得到外壁弦长，安装点 X 同样减去 1.6 m，再按原总翼展和实际直径反求延伸段。早期草稿四个弦长均缺失时从标准翼读取，缺 TSFC 时从对应的已知发动机预设读取。
+
+仅为原合法跨度超出新范围的草稿保留其外露展长例外，允许重新保存和载入。第一次主动改翼展时恢复标准范围。迁移只在内存中进行，玩家明确保存后才写回，保存的 wall_mounted 标记防止二次转换。
 
 ## 性能计算扩展
 
-机翼新增从中心线到翼尖的四个工程弦长（m），发动机新增巡航 TSFC（kg/(N·s)）。AWE-65 和 AWE-72 的目录参考流量仍按每台 kg/h 保存。性能服务根据机身配置估算固定布局座位数量，不创建座位模型。
+机翼使用从机身外壁到翼尖的四个工程弦长（m），发动机新增巡航 TSFC（kg/(N·s)）。AWE-65 和 AWE-72 的目录参考流量仍按每台 kg/h 保存。性能服务根据机身配置估算固定布局座位数量，不创建座位模型。
 
-使用 [Aircraft Performance Service](aircraft_performance_service.md) 计算设计摘要或指定工况的巡航需求。新模型配置和工况是独立资源，服务不修改下列性能记录。设计器适配器仅同步三项原有预测。
+使用 [Aircraft Performance Service](aircraft_performance_service.md) 计算设计摘要或指定工况的巡航需求。新模型配置和工况是独立资源，服务不修改下列性能记录。设计器适配器同步空重、额定推力、目录参考流量和巡航燃油流量四项预测。摘要使用巡航值。
 
 ## 性能记录边界
 

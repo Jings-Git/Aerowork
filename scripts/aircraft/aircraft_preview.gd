@@ -38,7 +38,7 @@ func reset_view() -> void:
 
 func _update_camera() -> void:
 	var body := configuration.fuselage
-	var extent := maxf(body.length_m, configuration.wing.span_m)
+	var extent := maxf(body.length_m, configuration.wing_span_m)
 	var target := Vector3.BACK * (body.tail_length_m - body.nose_length_m) * 0.5
 	var direction := Vector3(sin(_yaw) * cos(_pitch), sin(_pitch), -cos(_yaw) * cos(_pitch))
 	var frame := framing_extent_m if framing_extent_m > 0 else extent * 1.08

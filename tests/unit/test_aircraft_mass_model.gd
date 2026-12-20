@@ -3,7 +3,8 @@ extends "res://tests/unit/performance_test_case.gd"
 
 func exercise() -> bool:
 	var result := AircraftPerformanceResult.new()
-	result.intermediate_values = {&"engine_count": 2.0, &"length_m": 32.0, &"diameter_m": 3.2, &"span_m": 25.0}
+	result.intermediate_values = {&"engine_count": 2.0, &"length_m": 32.0, &"diameter_m": 3.2}
+	result.metrics[&"exposed_wing_span_m"] = 21.8
 	Service.Mass.empty(design.engine, model, result)
 	Service.Mass.loaded(condition, result)
 	near(result.intermediate_values.fuselage_mass_kg, 7987.2, "Shell")
@@ -23,7 +24,7 @@ func exercise() -> bool:
 	near(calculate().metrics.empty_mass_kg, 21437.2, "Replaceable mass budget")
 	model.wing_mass_factor_kg_m = INF
 	check(not calculate().is_valid(), "Infinite mass factor")
-	model.wing_mass_factor_kg_m = 185
+	model.wing_mass_factor_kg_m = MODEL.wing_mass_factor_kg_m
 	design.engine.mass_kg = -10
 	check(not calculate().has_metric(&"empty_mass_kg"), "Negative engine mass")
 	return true

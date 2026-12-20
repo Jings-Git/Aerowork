@@ -51,12 +51,12 @@ func _test_configuration() -> bool:
 	_check(not first.platform.fixed_tail_id.is_empty() and not first.platform.fixed_landing_gear_id.is_empty(), "Fixed tail and landing gear selected")
 	_check(first.engine.interface_standard == first.wing.engine_interface_standard, "Engine interface matches wing")
 	_check(is_equal_approx(first.fuselage.length_m, 32.0), "Fuselage total length")
-	_check(is_equal_approx(first.wing.span_m, 25.0), "Wing total span")
+	_check(is_equal_approx(first.wing_span_m, 25.0), "Wing total span")
 
-	var mounts := first.wing.get_engine_mount_transforms()
+	var mounts := first.get_engine_mount_transforms()
 	first.wing.extension_half_span_m += 2.0
-	_check(first.wing.get_engine_mount_transforms() == mounts, "Wing extension preserves fuselage-relative engine mounts")
-	_check(is_equal_approx(first.wing.span_m, 29.0), "Extension updates span")
+	_check(first.get_engine_mount_transforms() == mounts, "Wing extension preserves fuselage-relative engine mounts")
+	_check(is_equal_approx(first.wing_span_m, 29.0), "Extension updates span")
 	_check(mounts.size() == 2, "Two engine mounts")
 	_check(mounts[0].origin.is_equal_approx(Vector3(-mounts[1].origin.x, mounts[1].origin.y, mounts[1].origin.z)), "Symmetric engine positions")
 	for mount in mounts:

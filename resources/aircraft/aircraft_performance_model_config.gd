@@ -13,7 +13,7 @@ extends Resource
 @export_range(0, 100000, 0.1, "or_greater", "suffix:kg") var fixed_mass_kg: float
 ## Positive mass per length × diameter. Increases the cost in mass of a larger fuselage.
 @export_range(0.001, 1000, 0.001, "or_greater", "suffix:kg/m²") var fuselage_mass_factor_kg_m2: float
-## Positive structural mass per metre of full span. Longer wings add more mass.
+## Positive structural mass per metre of exposed span. Longer wings add more mass.
 @export_range(0.001, 1000, 0.001, "or_greater", "suffix:kg/m") var wing_mass_factor_kg_m: float
 
 @export_group("Aerodynamic Model")

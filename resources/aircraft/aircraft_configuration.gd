@@ -10,3 +10,14 @@ extends Resource
 ## A single preset is used for both engines, including its optional model scene.
 @export var engine: EngineDefinition
 @export var performance: AircraftPerformanceData
+
+## Tip-to-tip span belongs to the assembled design, not the wing alone.
+var wing_span_m: float:
+	get:
+		return wing.total_span_m(fuselage.diameter_m)
+	set(value):
+		wing.set_total_span_m(value, fuselage.diameter_m)
+
+
+func get_engine_mount_transforms() -> Array[Transform3D]:
+	return wing.get_engine_mount_transforms(fuselage.diameter_m)

@@ -2,22 +2,17 @@ extends RefCounted
 ## Clean, steady level flight. No stall, compressibility or thrust feasibility model.
 
 
-static func calculate(condition: AircraftFlightCondition, model: AircraftPerformanceModelConfig,
-		result: AircraftPerformanceResult) -> void:
-	var rho := condition.air_density_kg_m3
-	var speed := condition.true_airspeed_m_s
-	if not is_finite(rho) or rho <= 0:
-		result.fail(&"aero.invalid_air_density")
+static func calculate(model: AircraftPerformanceModelConfig, result: AircraftPerformanceResult) -> void:
+	if not result.has_metric(&"air_density_kg_m3") or not result.has_metric(&"true_airspeed_m_s"):
 		return
-	if not is_finite(speed) or speed <= 0:
-		result.fail(&"aero.invalid_airspeed")
-		return
+	var rho := result.metrics[&"air_density_kg_m3"]
+	var speed := result.metrics[&"true_airspeed_m_s"]
 	var q := 0.5 * rho * speed ** 2
 	if not is_finite(q) or q <= 0:
 		result.fail(&"aero.invalid_dynamic_pressure")
 		return
 	result.publish(&"aero.dynamic_pressure", {&"dynamic_pressure_pa": q},
-			{&"true_airspeed_m_s": speed, &"air_density_kg_m3": rho})
+			{}, [&"atmosphere.density", &"speed.true_airspeed"])
 	var values := result.metrics
 	if not values.has(&"wing_area_m2") or not values.has(&"weight_n"):
 		return

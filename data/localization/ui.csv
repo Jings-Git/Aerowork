@@ -58,7 +58,7 @@ ui.designer.engine,ENGINE,发动机
 ui.designer.predicted,PREDICTED,预测值
 ui.designer.empty_mass,Empty mass,空重
 ui.designer.total_thrust,Total thrust,总推力
-ui.designer.fuel_flow,Ref. fuel flow,参考燃油流量
+ui.designer.fuel_flow,Cruise fuel flow,巡航燃油流量
 ui.designer.new_draft,New draft,新草稿
 ui.designer.unsaved,Unsaved,未保存
 ui.designer.saved,Saved,已保存

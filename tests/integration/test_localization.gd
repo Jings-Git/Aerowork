@@ -52,6 +52,7 @@ func _exercise(manager: Node, save_path: String) -> bool:
 	main._show_page(&"designer")
 	var ui = main.designer
 	ui.save_path = save_path
+	_check(ui.tr("ui.designer.fuel_flow") == "巡航燃油流量", "Chinese cruise label")
 	ui.length_input.value = 34
 	ui._save_design()
 	var digest := FileAccess.get_sha256(save_path)
@@ -66,6 +67,7 @@ func _exercise(manager: Node, save_path: String) -> bool:
 	_check(not ui.visible and main.settings.visible, "Settings replaces designer")
 	main.language.item_selected.emit(0)
 	nav["ui.nav.designer"].pressed.emit()
+	_check(ui.tr("ui.designer.fuel_flow") == "Cruise fuel flow", "English cruise label")
 	_check(ui.status.tr(ui.status.text) == "Unsaved" and ui.visible, "Open designer refreshed")
 	_check(not before.is_empty() and ui.config == draft and before == var_to_bytes_with_objects(draft), "Draft and performance unchanged")
 	_check(model == ui.preview.aircraft.get_node("CentralFuselage"), "Preview not rebuilt")

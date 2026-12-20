@@ -5,14 +5,19 @@ func exercise() -> bool:
 	var result := AircraftPerformanceResult.new()
 	result.metrics = {&"weight_n": 100000.0, &"wing_area_m2": 40.0, &"aspect_ratio": 10.0,
 			&"wing_wetted_area_m2": 70.0, &"fuselage_wetted_area_m2": 130.0}
+	condition.use_explicit_inputs = true
 	condition.air_density_kg_m3 = 1
 	condition.true_airspeed_m_s = 100
-	Service.Aero.calculate(condition, model, result)
+	Service.Atmosphere.calculate(condition, result)
+	Service.FlightSpeed.calculate(condition, result)
+	Service.Aero.calculate(model, result)
 	near(result.metrics.dynamic_pressure_pa, 5000, "Dynamic pressure in Pa")
 	near(result.metrics.lift_coefficient, 0.5, "Required lift")
 	near(result.metrics.parasite_drag_n, 3000, "Equivalent friction")
 	near(result.metrics.induced_drag_n, 1989.436788649, "Finite wing")
-	condition = CONDITION.duplicate(true)
+	# Preserve the original direct-input reference point.
+	condition.air_density_kg_m3 = 0.4
+	condition.true_airspeed_m_s = 200
 	var base := calculate().metrics
 	near(base.lift_coefficient, 0.476422621876, "Reference CL")
 	near(base.total_drag_coefficient, 0.02614705418, "Reference CD")

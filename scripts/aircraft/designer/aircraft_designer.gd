@@ -13,6 +13,8 @@ var config: AircraftConfiguration
 var length_input: SpinBox
 var diameter_input: SpinBox
 var span_input: SpinBox
+var span_slider: HSlider
+var syncing_span := false
 var engine := OptionButton.new()
 var status: Label
 var save_error := OK
@@ -45,7 +47,7 @@ func _ready() -> void:
 	diameter_input = _dimension("ui.designer.diameter", FuselageDefinition.DIAMETER_RANGE_M)
 	inputs.add_child(HSeparator.new())
 	_label(inputs, "ui.designer.wing", 13, ACCENT)
-	span_input = _dimension("ui.designer.span", WingDefinition.SPAN_RANGE_M)
+	span_input = _dimension("ui.designer.span", config.wing.span_limits_m(config.fuselage.diameter_m))
 	inputs.add_child(HSeparator.new())
 	_label(inputs, "ui.designer.engine", 13, ACCENT)
 	for preset in ENGINES:
@@ -77,14 +79,34 @@ func _dimension(title: String, limits: Vector2) -> SpinBox:
 	slider.tooltip_text = "%.1f – %.1f m" % [limits.x, limits.y]
 	inputs.add_child(slider)
 	field.share(slider)
-	field.value_changed.connect(_edit)
+	if title == "ui.designer.span":
+		span_slider = slider
+	field.value_changed.connect(_edit.bind(field))
 	return field
 
 
-func _edit(_value: float) -> void:
-	config.fuselage.length_m = length_input.value
-	config.fuselage.diameter_m = diameter_input.value
-	config.wing.span_m = span_input.value
+func _sync_span() -> void:
+	# Changing a shared Range boundary may synchronously emit value_changed.
+	syncing_span = true
+	var limits := config.wing.span_limits_m(config.fuselage.diameter_m)
+	span_input.min_value = snappedf(limits.x, span_input.step)
+	span_input.max_value = snappedf(limits.y, span_input.step)
+	span_input.set_value_no_signal(config.wing_span_m)
+	span_slider.tooltip_text = "%.1f – %.1f m" % [limits.x, limits.y]
+	syncing_span = false
+
+
+func _edit(value: float, field: SpinBox) -> void:
+	if syncing_span:
+		return
+	if field == length_input:
+		config.fuselage.length_m = value
+	elif field == diameter_input:
+		config.fuselage.diameter_m = value
+		_sync_span()
+	elif field == span_input:
+		config.wing_span_m = value
+		_sync_span()
 	_update("ui.designer.unsaved")
 
 
@@ -96,7 +118,7 @@ func _select_engine(index: int) -> void:
 func _sync(message: String) -> void:
 	length_input.set_value_no_signal(config.fuselage.length_m)
 	diameter_input.set_value_no_signal(config.fuselage.diameter_m)
-	span_input.set_value_no_signal(config.wing.span_m)
+	_sync_span()
 	for i in ENGINES.size():
 		if ENGINES[i].component_id == config.engine.component_id:
 			engine.select(i)
@@ -110,7 +132,7 @@ func _update(message: String) -> void:
 	var values := config.performance.predicted
 	mass.text = "%.0f kg" % values[&"empty_mass_kg"] if values.has(&"empty_mass_kg") else "—"
 	thrust.text = "%.0f kN" % values[&"total_thrust_kn"] if values.has(&"total_thrust_kn") else "—"
-	flow.text = "%.0f kg/h" % values[&"fuel_flow_kg_h"] if values.has(&"fuel_flow_kg_h") else "—"
+	flow.text = "%.0f kg/h" % values[&"cruise_fuel_flow_kg_h"] if values.has(&"cruise_fuel_flow_kg_h") else "—"
 	_status(message)
 
 
@@ -149,11 +171,17 @@ func _supported(draft: AircraftConfiguration) -> bool:
 		return false
 	if not draft.fuselage or not draft.wing or not draft.engine:
 		return false
-	for pair in [[length_input, draft.fuselage.length_m], [diameter_input, draft.fuselage.diameter_m], [span_input, draft.wing.span_m]]:
+	for pair in [[length_input, draft.fuselage.length_m], [diameter_input, draft.fuselage.diameter_m]]:
 		if not is_finite(pair[1]) or pair[1] < pair[0].min_value or pair[1] > pair[0].max_value:
 			return false
 	for preset in ENGINES:
 		if preset.component_id == draft.engine.component_id:
+			# CACHE_MODE_IGNORE_DEEP keeps this migration off disk and out of the catalogue.
+			var legacy := not draft.wing.wall_mounted
+			if not draft.wing.migrate_from_centreline(draft.fuselage.diameter_m, preview.DEFAULT_VARIANT.wing):
+				return false
+			if legacy and draft.engine.cruise_tsfc_kg_per_n_s == 0.0:
+				draft.engine.cruise_tsfc_kg_per_n_s = preset.cruise_tsfc_kg_per_n_s
 			return true
 	return false
 
