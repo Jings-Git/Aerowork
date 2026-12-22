@@ -101,6 +101,9 @@ func _legacy_drafts(ui: Control) -> bool:
 	for data in [[3.6, 22.0], [3.0, 30.0], [3.2, 25.0]]:
 		var old: AircraftConfiguration = ui.preview.DEFAULT_VARIANT.create_configuration()
 		old.fuselage.diameter_m = data[0]
+		old.fuselage.material = null
+		old.wing.technology = null
+		old.wing.material.material_id = &"test_saved_material"
 		old.wing.wall_mounted = false
 		old.wing.root_half_span_m = 4
 		old.wing.extension_half_span_m = data[1] / 2.0 - 5.5
@@ -117,6 +120,10 @@ func _legacy_drafts(ui: Control) -> bool:
 		var digest := FileAccess.get_sha256(ui.save_path)
 		_press("ui.designer.load")
 		var migrated: AircraftConfiguration = ui.config
+		_check(migrated.fuselage.material != null and migrated.wing.technology != null
+				and migrated.wing.material.material_id == &"test_saved_material"
+				and migrated.fuselage.material != ui.preview.DEFAULT_VARIANT.fuselage.material,
+				"Only missing manufacturing selections use isolated defaults")
 		_check(ui.status.text == "ui.designer.loaded" and migrated.wing.wall_mounted
 				and is_equal_approx(migrated.wing_span_m, data[1]) and is_equal_approx(ui.span_input.value, data[1]),
 				"Preserve legacy total span %s" % data[1])

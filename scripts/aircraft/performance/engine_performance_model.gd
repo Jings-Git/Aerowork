@@ -30,9 +30,9 @@ static func installation(wing: WingDefinition, engine: EngineDefinition, result:
 			&"right_engine_x_m": mounts[1].origin.x, &"nacelle_clearance_m": mount.x - engine.nacelle_radius_m},
 			[&"geometry.dimensions"]):
 		return
-	var reference := engine.base_fuel_consumption_kg_per_hour
-	if is_finite(reference) and reference > 0:
-		result.publish(&"engine.reference_flow", {&"fuel_flow_kg_h": count * reference},
+	var reference_flow_kg_h := engine.base_fuel_consumption_kg_per_hour
+	if is_finite(reference_flow_kg_h) and reference_flow_kg_h > 0:
+		result.publish(&"engine.reference_flow", {&"fuel_flow_kg_h": count * reference_flow_kg_h},
 				{}, [&"engine.installation"])
 	else:
 		result.unavailable_metrics[&"fuel_flow_kg_h"] = &"engine.invalid_reference_flow"

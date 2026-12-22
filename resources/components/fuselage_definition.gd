@@ -18,6 +18,11 @@ const DIAMETER_RANGE_M := Vector2(3.0, 3.6)
 @export var seats_per_row: int
 @export var cabin_layout_id: StringName
 
+@export_group("Manufacturing")
+## Null selections are valid for legacy drafts and unconfigured presets.
+@export var material: AircraftMaterialDefinition
+@export var technology: ComponentTechnologyDefinition
+
 var length_m: float:
 	get:
 		return nose_length_m + central_length_m + tail_length_m

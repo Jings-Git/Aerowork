@@ -2,8 +2,13 @@
 
 [ext_resource type="Script" path="res://resources/components/fuselage_definition.gd" id="1"]
 
+[ext_resource type="Resource" path="res://data/components/materials/aw_r_standard.tres" id="2"]
+[ext_resource type="Resource" path="res://data/components/technologies/aw_r_fuselage.tres" id="3"]
+
 [resource]
 script = ExtResource("1")
+material = ExtResource("2")
+technology = ExtResource("3")
 component_id = &"aw_r90_fuselage"
 display_name = "AW-R90 Fuselage (fictional prototype)"
 nose_length_m = 6.0

@@ -162,6 +162,14 @@ func _load_design() -> void:
 	if not _supported(draft):
 		_status("ui.designer.invalid")
 		return
+	# Backfill missing selections only on the independently loaded draft.
+	for family in [&"fuselage", &"wing"]:
+		var part := draft.get(family) as Resource
+		var preset := preview.DEFAULT_VARIANT.get(family) as Resource
+		for field in [&"material", &"technology"]:
+			var fallback := preset.get(field) as Resource
+			if part.get(field) == null and fallback:
+				part.set(field, fallback.duplicate_deep(Resource.DEEP_DUPLICATE_ALL))
 	config = draft
 	_sync("ui.designer.loaded")
 

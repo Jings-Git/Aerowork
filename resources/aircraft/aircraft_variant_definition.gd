@@ -16,8 +16,9 @@ func create_configuration() -> AircraftConfiguration:
 	configuration.display_name = display_name
 	# Explicit copies keep loaded .tres catalogue resources out of editable designs.
 	configuration.platform = platform.duplicate(true) as AircraftPlatformDefinition
-	configuration.fuselage = fuselage.duplicate(true) as FuselageDefinition
-	configuration.wing = wing.duplicate(true) as WingDefinition
+	# Copy each component separately, including external material and technology presets.
+	configuration.fuselage = fuselage.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as FuselageDefinition
+	configuration.wing = wing.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as WingDefinition
 	configuration.engine = engine.duplicate(true) as EngineDefinition
 	configuration.performance = AircraftPerformanceData.new()
 	return configuration

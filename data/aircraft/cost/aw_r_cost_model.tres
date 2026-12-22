@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="AircraftCostModelConfig" format=3]
+
+[ext_resource type="Script" path="res://resources/aircraft/cost/aircraft_cost_model_config.gd" id="1_config"]
+
+[ext_resource type="Script" path="res://resources/aircraft/cost/component_cost_model.gd" id="2_item"]
+[ext_resource type="Script" path="res://resources/aircraft/cost/cost_scaling_parameter.gd" id="3_scale"]
+
+[sub_resource type="Resource" id="Length"]
+script = ExtResource("3_scale")
+parameter_id = &"fuselage_length_m"
+reference_value = 32.0
+cost_exponent = 2.0
+work_hour_exponent = 1.0
+
+[sub_resource type="Resource" id="Diameter"]
+script = ExtResource("3_scale")
+parameter_id = &"fuselage_diameter_m"
+reference_value = 3.2
+cost_exponent = 1.0
+work_hour_exponent = 0.0
+
+[sub_resource type="Resource" id="Span"]
+script = ExtResource("3_scale")
+parameter_id = &"exposed_wing_span_m"
+reference_value = 21.8
+cost_exponent = 0.0
+work_hour_exponent = 1.0
+
+[sub_resource type="Resource" id="Area"]
+script = ExtResource("3_scale")
+parameter_id = &"wing_exposed_area_m2"
+reference_value = 67.4336
+cost_exponent = 1.0
+work_hour_exponent = 0.0
+
+[sub_resource type="Resource" id="Body"]
+script = ExtResource("2_item")
+item_id = &"body_build"
+component_id = &"fuselage"
+production_category = &"fuselage_production"
+cost_type = 1
+quantity_basis = 1
+base_cost_credits = 4000000
+base_standard_work_hours = 1200.0
+scaling_parameters = Array[ExtResource("3_scale")]([SubResource("Length"), SubResource("Diameter")])
+
+[sub_resource type="Resource" id="Wings"]
+script = ExtResource("2_item")
+item_id = &"wings_build"
+component_id = &"wing"
+production_category = &"wing_production"
+cost_type = 1
+quantity_basis = 2
+base_cost_credits = 3000000
+base_standard_work_hours = 800.0
+scaling_parameters = Array[ExtResource("3_scale")]([SubResource("Span"), SubResource("Area")])
+
+[sub_resource type="Resource" id="Purchase"]
+script = ExtResource("2_item")
+item_id = &"engine_purchase"
+component_id = &"engine"
+production_category = &"procurement"
+cost_type = 2
+quantity_basis = 1
+
+[sub_resource type="Resource" id="Installation"]
+script = ExtResource("2_item")
+item_id = &"engine_installation"
+component_id = &"engine"
+production_category = &"installation"
+cost_type = 3
+quantity_basis = 1
+base_standard_work_hours = 50.0
+
+[resource]
+script = ExtResource("1_config")
+model_id = &"aw_r_cost"
+platform_id = &"aw_r"
+component_models = Array[ExtResource("2_item")]([SubResource("Body"), SubResource("Wings"), SubResource("Purchase"), SubResource("Installation")])
+data_note = "Fictional AW-R prototype. Direct fuselage and wing inputs, engine purchases and local installation hours only."

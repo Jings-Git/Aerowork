@@ -20,6 +20,11 @@ const SPAN_EPSILON_M := 1e-9
 ## This anchor is independent of wing extension and total span.
 @export var right_engine_mount_m: Vector3
 
+@export_group("Manufacturing")
+## Null selections are valid for legacy drafts and unconfigured presets.
+@export var material: AircraftMaterialDefinition
+@export var technology: ComponentTechnologyDefinition
+
 @export_group("Planform")
 ## Positive chord at the side of the fuselage. Sets the exposed root panel area.
 @export_range(0.001, 20, 0.001, "or_greater", "suffix:m") var root_chord_m: float
