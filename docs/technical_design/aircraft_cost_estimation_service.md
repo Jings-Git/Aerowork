@@ -1,4 +1,4 @@
-# Aircraft cost estimation and fixed productivity (through Phase 4)
+# Aircraft cost estimation and fixed productivity (through Phase 5)
 
 Edit `data/aircraft/cost/aw_r_cost_model.tres` in the Inspector under Component Models.
 The initial fictional balance uses the P2 geometry exponents and neutral selections.
@@ -122,6 +122,31 @@ fractional and negative exponents, ordering, overflow, underflow and invalid inp
 The foundation, productivity and designer suites cover resource isolation, time-only
 failures and in-memory migration. The sweep does not exercise UI controls or validate
 real manufacturing data.
+
+## Phase 5 designer integration
+
+In Aircraft Design, choose materials independently for the fuselage and the wing
+pair. Each technology list is filtered by component family. The standard selections
+remain neutral. The alternatives below are fictional balance values.
+
+| Selection | Applies to | Cost factor | Standard hours factor |
+| --- | --- | ---: | ---: |
+| Preformed stock | Fuselage or wing pair | 1.10 | 0.85 |
+| Modular sections | Fuselage | 1.05 | 0.90 |
+| Built-up wing | Wing pair | 0.92 | 1.15 |
+
+The panel reads the service result after a design edit or load. Manufacturing
+changes leave the 3D preview and flight predictions alone. Displayed credits are
+rounded to whole credits and hours to one decimal place. The total uses the
+unrounded service result. A dash indicates an unavailable value. An incomplete
+estimate still shows valid lines and allows draft saves.
+
+Drafts retain independent copies of selected presets. When an ID or its factors
+no longer match the catalogue, the picker shows “Saved selection” until the player
+chooses a replacement. Language changes only affect captions.
+
+Run `godot --headless --path . --script res://tests/integration/test_designer_manufacturing.gd`
+after import to verify the controls, default layout, translations, persistence and error states.
 
 ## Architecture references
 

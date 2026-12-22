@@ -66,4 +66,28 @@ ui.designer.loaded,Loaded,已载入
 ui.designer.save_failed,Save failed (error {code}),保存失败（错误码 {code}）
 ui.designer.no_save,No saved design,暂无已保存的设计
 ui.designer.invalid,Invalid design,设计文件无效
+PRODUCTION,PRODUCTION,生产估算
+Material,Material,材料
+Technology,Technology,技术类型
+Fuselage,Fuselage,机身
+Wing pair,Wing pair,双侧机翼
+Standard material,Standard material,标准材料
+Preformed stock,Preformed stock,预成型材料
+Standard fuselage,Standard fuselage,标准机身
+Modular sections,Modular sections,模块化分段
+Standard wing,Standard wing,标准机翼
+Built-up wing,Built-up wing,组合式机翼
+Saved selection,Saved selection,存档中的选项
+Productivity,Productivity,生产力
+Est. production time,Est. production time,预计生产工时
+Item,Item,项目
+Cost (credits),Cost (credits),成本（信用点）
+Std. hours,Std. hours,标准工时
+Engine purchase,Engine purchase,发动机采购
+Engine installation,Engine installation,发动机安装
+Aircraft total,Aircraft total,整机合计
+ui.designer.invalid_selection,Select a valid material and technology for each part.,请为各组件选择有效的材料和技术类型。
+ui.designer.incomplete_cost,Incomplete estimate. Check the aircraft and cost model.,估算不完整，请检查飞机配置和成本模型。
+ui.designer.invalid_productivity,Invalid productivity. Production time unavailable.,生产力无效，无法估算生产工时。
+ui.designer.unavailable_time,Production time is outside the supported range.,预计生产工时超出有效范围。
 ui.preview.hint,Drag to orbit    /    Scroll to zoom    /    Right-click to reset,拖动旋转    /    滚轮缩放    /    右键重置视角

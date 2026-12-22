@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ComponentTechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://resources/components/component_technology_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+technology_id = &"aw_r_fuselage_modular"
+component_id = &"fuselage"
+display_name = "Modular sections"
+cost_factor = 1.05
+work_hour_factor = 0.90
+data_note = "Fictional AW-R balance. Modular sections trade higher direct cost for fewer hours."

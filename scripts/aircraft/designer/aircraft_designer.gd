@@ -25,13 +25,16 @@ var flow: Label
 @onready var preview = $Workspace/View/AircraftPreview
 @onready var inputs := $Workspace/Panel/Scroll/Inputs
 @onready var toolbar := $Toolbar
+@onready var manufacturing := $Manufacturing
 
 
 func _ready() -> void:
 	config = preview.configuration
 	preview.framing_extent_m = config.fuselage.length_m
-	$Workspace/Panel.add_theme_stylebox_override("panel", _style("192938", 12))
-	$Summary.add_theme_stylebox_override("panel", _style("192938", 12))
+	$Workspace/Panel.add_theme_stylebox_override("panel", _style("192938", 8))
+	$Summary.add_theme_stylebox_override("panel", _style("192938", 8))
+	manufacturing.add_theme_stylebox_override("panel", _style("192938", 10))
+	manufacturing.selection_changed.connect(_manufacturing_changed)
 	_label(toolbar, "ui.nav.designer", 21, Color.WHITE)
 	_label(toolbar, config.display_name, 16, ACCENT)
 	status = _label(toolbar, "", 13, MUTED)
@@ -49,10 +52,13 @@ func _ready() -> void:
 	_label(inputs, "ui.designer.wing", 13, ACCENT)
 	span_input = _dimension("ui.designer.span", config.wing.span_limits_m(config.fuselage.diameter_m))
 	inputs.add_child(HSeparator.new())
-	_label(inputs, "ui.designer.engine", 13, ACCENT)
+	var engine_row := HBoxContainer.new()
+	inputs.add_child(engine_row)
+	_label(engine_row, "ui.designer.engine", 13, ACCENT).custom_minimum_size.x = 72
 	for preset in ENGINES:
 		engine.add_item("%s   /   %.0f kN" % [preset.component_id.to_upper().replace("_", "-"), preset.thrust_kn])
-	inputs.add_child(engine)
+	engine.size_flags_horizontal = SIZE_EXPAND_FILL
+	engine_row.add_child(engine)
 	engine.item_selected.connect(_select_engine)
 
 	_label($Summary/Metrics, "ui.designer.predicted", 12, ACCENT)
@@ -65,7 +71,12 @@ func _ready() -> void:
 func _dimension(title: String, limits: Vector2) -> SpinBox:
 	var row := HBoxContainer.new()
 	inputs.add_child(row)
-	_label(row, title, 14, Color.WHITE).size_flags_horizontal = SIZE_EXPAND_FILL
+	_label(row, title, 14, Color.WHITE).custom_minimum_size.x = 72
+	var slider := HSlider.new()
+	slider.size_flags_horizontal = SIZE_EXPAND_FILL
+	slider.size_flags_vertical = SIZE_SHRINK_CENTER
+	slider.tooltip_text = "%.1f – %.1f m" % [limits.x, limits.y]
+	row.add_child(slider)
 	var field := SpinBox.new()
 	field.step = 0.1
 	# Vector2 stores 3.6 as 3.5999999. Align the bounds, never round the loaded draft.
@@ -74,10 +85,6 @@ func _dimension(title: String, limits: Vector2) -> SpinBox:
 	field.suffix = "m"
 	field.custom_minimum_size.x = 106
 	row.add_child(field)
-	var slider := HSlider.new()
-	slider.custom_minimum_size.y = 16
-	slider.tooltip_text = "%.1f – %.1f m" % [limits.x, limits.y]
-	inputs.add_child(slider)
 	field.share(slider)
 	if title == "ui.designer.span":
 		span_slider = slider
@@ -115,6 +122,14 @@ func _select_engine(index: int) -> void:
 	_update("ui.designer.unsaved")
 
 
+func _manufacturing_changed(family: StringName, field: StringName, preset: Resource) -> void:
+	var part := config.get(family) as Resource
+	part.set(field, preset.duplicate_deep(Resource.DEEP_DUPLICATE_ALL))
+	# Manufacturing choices only affect the estimate, not geometry or flight predictions.
+	manufacturing.refresh(config)
+	_status("ui.designer.unsaved")
+
+
 func _sync(message: String) -> void:
 	length_input.set_value_no_signal(config.fuselage.length_m)
 	diameter_input.set_value_no_signal(config.fuselage.diameter_m)
@@ -123,12 +138,14 @@ func _sync(message: String) -> void:
 		if ENGINES[i].component_id == config.engine.component_id:
 			engine.select(i)
 	preview.configuration = config
+	manufacturing.sync_selections(config)
 	_update(message)
 
 
 func _update(message: String) -> void:
 	preview.refresh()
 	Estimates.update(config)
+	manufacturing.refresh(config)
 	var values := config.performance.predicted
 	mass.text = "%.0f kg" % values[&"empty_mass_kg"] if values.has(&"empty_mass_kg") else "—"
 	thrust.text = "%.0f kN" % values[&"total_thrust_kn"] if values.has(&"total_thrust_kn") else "—"
@@ -195,11 +212,12 @@ func _supported(draft: AircraftConfiguration) -> bool:
 
 
 func _metric(title: String) -> Label:
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = SIZE_EXPAND_FILL
-	$Summary/Metrics.add_child(column)
-	_label(column, title, 13, MUTED)
-	return _label(column, "", 17, Color.WHITE)
+	var metric := HBoxContainer.new()
+	metric.add_theme_constant_override("separation", 8)
+	metric.size_flags_horizontal = SIZE_EXPAND_FILL
+	$Summary/Metrics.add_child(metric)
+	_label(metric, title, 13, MUTED)
+	return _label(metric, "", 17, Color.WHITE)
 
 
 func _label(parent: Control, caption: String, pixels: int, tint: Color) -> Label:

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/aircraft/designer/aircraft_designer.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/aircraft/aircraft_preview/aircraft_preview.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/aircraft/designer/manufacturing_panel.gd" id="3"]
 
 [node name="AircraftDesigner" type="VBoxContainer"]
 size_flags_vertical = 3
@@ -35,16 +36,19 @@ text = "ui.preview.hint"
 clip_text = true
 
 [node name="Panel" type="PanelContainer" parent="Workspace"]
-custom_minimum_size = Vector2(254, 0)
+custom_minimum_size = Vector2(316, 0)
 
 [node name="Scroll" type="ScrollContainer" parent="Workspace/Panel"]
 horizontal_scroll_mode = 0
 
 [node name="Inputs" type="VBoxContainer" parent="Workspace/Panel/Scroll"]
 size_flags_horizontal = 3
-theme_override_constants/separation = 4
+theme_override_constants/separation = 3
 
 [node name="Summary" type="PanelContainer" parent="."]
 
 [node name="Metrics" type="HBoxContainer" parent="Summary"]
 theme_override_constants/separation = 14
+
+[node name="Manufacturing" type="PanelContainer" parent="."]
+script = ExtResource("3")
