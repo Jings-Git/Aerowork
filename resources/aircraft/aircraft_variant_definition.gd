@@ -21,4 +21,5 @@ func create_configuration() -> AircraftConfiguration:
 	configuration.wing = wing.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as WingDefinition
 	configuration.engine = engine.duplicate(true) as EngineDefinition
 	configuration.performance = AircraftPerformanceData.new()
+	configuration.has_component_performance = true
 	return configuration

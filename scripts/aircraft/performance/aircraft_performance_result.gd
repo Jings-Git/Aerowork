@@ -39,7 +39,8 @@ func fail(reason: StringName) -> void:
 ## Publish a complete step only after checking its outputs. The optional snapshot
 ## contains scalar data only and never runs a formula a second time.
 func publish(id: StringName, values: Dictionary[StringName, float],
-		parts: Dictionary[StringName, float] = {}, depends_on: Array[StringName] = []) -> bool:
+		parts: Dictionary[StringName, float] = {}, depends_on: Array[StringName] = [],
+		details: Dictionary = {}) -> bool:
 	for group in [values, parts]:
 		for key in group:
 			if not is_finite(group[key]):
@@ -49,6 +50,14 @@ func publish(id: StringName, values: Dictionary[StringName, float],
 	metrics.merge(values)
 	intermediate_values.merge(parts)
 	if capture_steps:
-		steps.append({"id": id, "depends_on": depends_on.duplicate(),
-				"outputs": values.merged(parts)})
+		var step := {"id": id, "depends_on": depends_on.duplicate(), "outputs": values.merged(parts)}
+		if not details.is_empty():
+			step.merge(details)
+			step["validated"] = true
+			step["category"] = String(id).get_slice(".", 0)
+			var units := {}
+			for key in step.outputs:
+				units[key] = "kg" if key.ends_with("_kg") else ("N" if key.ends_with("_n") else "1")
+			step["units"] = units
+		steps.append(step)
 	return true

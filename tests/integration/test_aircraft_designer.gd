@@ -28,11 +28,11 @@ func _exercise(path: String) -> bool:
 	var mount: Transform3D = plane.get_node("RightEngine").transform
 	var mass: String = ui.mass.text
 	var sliders: Array[Node] = ui.inputs.find_children("*", "HSlider", true, false)
-	_check(ui.flow.text == "1172 kg/h", "Reference cruise instead of catalogue flow")
+	_check(ui.flow.text == "1311 kg/h", "Reference cruise instead of catalogue flow")
 	ui.diameter_input.value = 3.6
 	_check(is_equal_approx(ui.span_input.value, 25.4) and original.wing.extension_half_span_m == 7,
 			"Diameter updates shared total span without changing extension")
-	_check(ui.flow.text == "1258 kg/h" and is_equal_approx(ui.span_input.max_value, 30.4), "Wide cruise and upper limit")
+	_check(ui.flow.text == "1401 kg/h" and is_equal_approx(ui.span_input.max_value, 30.4), "Wide cruise and upper limit")
 	sliders[0].value = 99
 	ui.diameter_input.value = 0
 	_check(is_equal_approx(plane.get_node("RightEngine").position.x, mount.origin.x - 0.1), "Mount moves with diameter")

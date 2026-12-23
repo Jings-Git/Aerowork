@@ -25,9 +25,9 @@ func exercise() -> bool:
 	near(wider.metrics.wing_span_m, 25.4, "Wider body increases total span")
 	near(wider.metrics.exposed_wing_span_m, 21.8, "Fixed exposed span")
 	near(wider.intermediate_values.wing_mass_kg, 4625, "Fixed wing mass")
-	near(wider.metrics.cruise_fuel_flow_kg_h, 1257.958325331, "Wide body cruise")
+	near(wider.metrics.cruise_fuel_flow_kg_h, 1400.509838277, "Wide body cruise")
 	design.fuselage.diameter_m = 3.0
-	near(calculate().metrics.cruise_fuel_flow_kg_h, 1129.43901737, "Narrow body cruise")
+	near(calculate().metrics.cruise_fuel_flow_kg_h, 1266.069694108, "Narrow body cruise")
 	design.fuselage.diameter_m = 3.60001
 	check(not calculate().is_valid(), "Real diameter overflow")
 	design.fuselage.diameter_m = 3.2

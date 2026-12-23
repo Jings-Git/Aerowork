@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="FactoryProductivityConfig" format=3]
+[gd_resource type="Resource" script_class="FactoryProductivityConfig" format=3 uid="uid://o7d0y8r5t4hk"]
 
-[ext_resource type="Script" path="res://resources/factory/factory_productivity_config.gd" id="1"]
+[ext_resource type="Script" uid="uid://btevgip76pii3" path="res://resources/factory/factory_productivity_config.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
-factory_productivity = 1.0

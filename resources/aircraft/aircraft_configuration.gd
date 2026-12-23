@@ -10,6 +10,8 @@ extends Resource
 ## A single preset is used for both engines, including its optional model scene.
 @export var engine: EngineDefinition
 @export var performance: AircraftPerformanceData
+## Older drafts embedded manufacturing selections without their performance parameters.
+@export_storage var has_component_performance := false
 
 ## Tip-to-tip span belongs to the assembled design, not the wing alone.
 var wing_span_m: float:

@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="AircraftCostModelConfig" format=3]
+[gd_resource type="Resource" script_class="AircraftCostModelConfig" format=3 uid="uid://6uu24awyu8os"]
 
-[ext_resource type="Script" path="res://resources/aircraft/cost/aircraft_cost_model_config.gd" id="1_config"]
-[ext_resource type="Script" path="res://resources/aircraft/cost/component_cost_model.gd" id="2_item"]
-[ext_resource type="Script" path="res://resources/aircraft/cost/cost_scaling_parameter.gd" id="3_scale"]
+[ext_resource type="Script" uid="uid://bqn8k2wu688qp" path="res://resources/aircraft/cost/aircraft_cost_model_config.gd" id="1_config"]
+[ext_resource type="Script" uid="uid://bord2wrof2ijp" path="res://resources/aircraft/cost/component_cost_model.gd" id="2_item"]
+[ext_resource type="Script" uid="uid://10trb8m4ykbb" path="res://resources/aircraft/cost/cost_scaling_parameter.gd" id="3_scale"]
 
 [sub_resource type="Resource" id="Length"]
 script = ExtResource("3_scale")
@@ -16,21 +16,6 @@ script = ExtResource("3_scale")
 parameter_id = &"fuselage_diameter_m"
 reference_value = 3.2
 cost_exponent = 1.0
-work_hour_exponent = 0.0
-
-[sub_resource type="Resource" id="Span"]
-script = ExtResource("3_scale")
-parameter_id = &"exposed_wing_span_m"
-reference_value = 21.8
-cost_exponent = 0.0
-work_hour_exponent = 1.0
-
-[sub_resource type="Resource" id="Area"]
-script = ExtResource("3_scale")
-parameter_id = &"wing_exposed_area_m2"
-reference_value = 67.4336
-cost_exponent = 1.0
-work_hour_exponent = 0.0
 
 [sub_resource type="Resource" id="Body"]
 script = ExtResource("2_item")
@@ -42,6 +27,18 @@ quantity_basis = 1
 base_cost_credits = 1000
 base_standard_work_hours = 100.0
 scaling_parameters = Array[ExtResource("3_scale")]([SubResource("Length"), SubResource("Diameter")])
+
+[sub_resource type="Resource" id="Span"]
+script = ExtResource("3_scale")
+parameter_id = &"exposed_wing_span_m"
+reference_value = 21.8
+work_hour_exponent = 1.0
+
+[sub_resource type="Resource" id="Area"]
+script = ExtResource("3_scale")
+parameter_id = &"wing_exposed_area_m2"
+reference_value = 67.4336
+cost_exponent = 1.0
 
 [sub_resource type="Resource" id="Wings"]
 script = ExtResource("2_item")

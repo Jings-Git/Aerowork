@@ -21,3 +21,5 @@ extends Resource
 @export_range(0.00001, 0.02, 0.00001, "or_greater") var equivalent_skin_friction_coefficient: float
 ## Span efficiency in (0, 1]. Higher values reduce induced drag at fixed lift.
 @export_range(0.001, 1, 0.001) var span_efficiency_factor: float
+## Positive multiplier for the fourth-power wave drag rise.
+@export_range(0.001, 100, 0.001, "or_greater") var wave_drag_factor := 20.0

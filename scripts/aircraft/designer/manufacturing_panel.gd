@@ -6,13 +6,12 @@ signal selection_changed(family: StringName, field: StringName, preset: Resource
 const MODEL = preload("res://data/aircraft/cost/aw_r_cost_model.tres")
 const MATERIALS = [
 	preload("res://data/components/materials/aw_r_standard.tres"),
-	preload("res://data/components/materials/aw_r_preformed.tres"),
+	preload("res://data/components/materials/aw_r_carbon_fiber.tres"),
 ]
 const TECHNOLOGIES = [
-	preload("res://data/components/technologies/aw_r_fuselage.tres"),
 	preload("res://data/components/technologies/aw_r_fuselage_modular.tres"),
 	preload("res://data/components/technologies/aw_r_wing.tres"),
-	preload("res://data/components/technologies/aw_r_wing_built_up.tres"),
+	preload("res://data/components/technologies/aw_r_wing_supercritical.tres"),
 ]
 const ITEMS := {
 	&"body_build": "Fuselage",
@@ -101,11 +100,18 @@ func _restore(picker: OptionButton, saved: Resource, key: StringName) -> void:
 		var preset := picker.get_item_metadata(index) as Resource
 		if saved.get(key) != preset.get(key):
 			continue
-		if saved is ComponentTechnologyDefinition and saved.component_id != preset.component_id:
+		if saved.structural_mass_factor != preset.structural_mass_factor:
 			continue
+		if saved is ComponentTechnologyDefinition:
+			if saved.component_id != preset.component_id or saved.parasite_drag_factor != preset.parasite_drag_factor:
+				continue
+			if saved.component_id == &"wing" and saved.wave_drag_onset_mach != preset.wave_drag_onset_mach:
+				continue
 		if saved.cost_factor == preset.cost_factor and saved.work_hour_factor == preset.work_hour_factor:
 			picker.select(index)
+			picker.disabled = picker.item_count == 1
 			return
+	picker.disabled = false
 	picker.add_item("Saved selection")
 	var last := picker.item_count - 1
 	picker.get_popup().set_item_tooltip(last, str(saved.get(key)))

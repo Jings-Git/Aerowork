@@ -131,12 +131,20 @@ remain neutral. The alternatives below are fictional balance values.
 
 | Selection | Applies to | Cost factor | Standard hours factor |
 | --- | --- | ---: | ---: |
-| Preformed stock | Fuselage or wing pair | 1.10 | 0.85 |
-| Modular sections | Fuselage | 1.05 | 0.90 |
-| Built-up wing | Wing pair | 0.92 | 1.15 |
+| Aluminum alloy | Fuselage or wing pair | 1.00 | 1.00 |
+| Carbon fiber | Fuselage or wing pair | 2.00 | 1.50 |
+| Modular fuselage | Fuselage (fixed) | 1.00 | 1.00 |
+| Standard wing | Wing pair | 1.00 | 1.00 |
+| Supercritical wing | Wing pair | 1.60 | 1.00 |
+
+Carbon fiber on both components with the supercritical wing brings the default
+AW-R90 to 22,400,000 credits and 3,100 standard hours. Switching wing technology
+changes direct cost and leaves standard hours unchanged. Material mass factors
+and wing wave drag affect [flight predictions](aircraft_performance_service.md)
+independently of the cost and work hour multipliers.
 
 The panel reads the service result after a design edit or load. Manufacturing
-changes leave the 3D preview and flight predictions alone. Displayed credits are
+changes refresh predictions without rebuilding the 3D preview. Displayed credits are
 rounded to whole credits and hours to one decimal place. The total uses the
 unrounded service result. A dash indicates an unavailable value. An incomplete
 estimate still shows valid lines and allows draft saves.

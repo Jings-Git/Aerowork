@@ -6,7 +6,7 @@
 script = ExtResource("1")
 technology_id = &"aw_r_fuselage_modular"
 component_id = &"fuselage"
-display_name = "Modular sections"
-cost_factor = 1.05
-work_hour_factor = 0.90
-data_note = "Fictional AW-R balance. Modular sections trade higher direct cost for fewer hours."
+display_name = "Modular fuselage"
+cost_factor = 1.0
+work_hour_factor = 1.0
+data_note = "Fictional AW-R baseline for modular fuselage production."

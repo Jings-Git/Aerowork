@@ -1,14 +1,11 @@
-[gd_resource type="Resource" script_class="FuselageDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="FuselageDefinition" format=3 uid="uid://c5yanw5h2imrl"]
 
-[ext_resource type="Script" path="res://resources/components/fuselage_definition.gd" id="1"]
-
+[ext_resource type="Script" uid="uid://h2fqntgn2813" path="res://resources/components/fuselage_definition.gd" id="1"]
 [ext_resource type="Resource" path="res://data/components/materials/aw_r_standard.tres" id="2"]
-[ext_resource type="Resource" path="res://data/components/technologies/aw_r_fuselage.tres" id="3"]
+[ext_resource type="Resource" path="res://data/components/technologies/aw_r_fuselage_modular.tres" id="3"]
 
 [resource]
 script = ExtResource("1")
-material = ExtResource("2")
-technology = ExtResource("3")
 component_id = &"aw_r90_fuselage"
 display_name = "AW-R90 Fuselage (fictional prototype)"
 nose_length_m = 6.0
@@ -21,3 +18,5 @@ cabin_front_clearance_m = 2.2
 cabin_rear_clearance_m = 2.2
 seats_per_row = 5
 cabin_layout_id = &"fixed_2_plus_3"
+material = ExtResource("2")
+technology = ExtResource("3")

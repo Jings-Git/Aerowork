@@ -125,9 +125,7 @@ func _select_engine(index: int) -> void:
 func _manufacturing_changed(family: StringName, field: StringName, preset: Resource) -> void:
 	var part := config.get(family) as Resource
 	part.set(field, preset.duplicate_deep(Resource.DEEP_DUPLICATE_ALL))
-	# Manufacturing choices only affect the estimate, not geometry or flight predictions.
-	manufacturing.refresh(config)
-	_status("ui.designer.unsaved")
+	_refresh_estimates("ui.designer.unsaved")
 
 
 func _sync(message: String) -> void:
@@ -144,6 +142,10 @@ func _sync(message: String) -> void:
 
 func _update(message: String) -> void:
 	preview.refresh()
+	_refresh_estimates(message)
+
+
+func _refresh_estimates(message: String) -> void:
 	Estimates.update(config)
 	manufacturing.refresh(config)
 	var values := config.performance.predicted
@@ -187,8 +189,26 @@ func _load_design() -> void:
 			var fallback := preset.get(field) as Resource
 			if part.get(field) == null and fallback:
 				part.set(field, fallback.duplicate_deep(Resource.DEEP_DUPLICATE_ALL))
+	if not draft.has_component_performance:
+		_migrate_component_performance(draft)
 	config = draft
 	_sync("ui.designer.loaded")
+
+
+func _migrate_component_performance(draft: AircraftConfiguration) -> void:
+	# Keep saved production fields and unknown selections intact.
+	for part in [draft.fuselage, draft.wing]:
+		for material in manufacturing.MATERIALS:
+			if material.material_id == part.material.material_id:
+				part.material.structural_mass_factor = material.structural_mass_factor
+				break
+		for tech in manufacturing.TECHNOLOGIES:
+			if tech.technology_id == part.technology.technology_id and tech.component_id == part.technology.component_id:
+				part.technology.structural_mass_factor = tech.structural_mass_factor
+				part.technology.parasite_drag_factor = tech.parasite_drag_factor
+				part.technology.wave_drag_onset_mach = tech.wave_drag_onset_mach
+				break
+	draft.has_component_performance = true
 
 
 func _supported(draft: AircraftConfiguration) -> bool:

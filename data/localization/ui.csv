@@ -71,12 +71,11 @@ Material,Material,材料
 Technology,Technology,技术类型
 Fuselage,Fuselage,机身
 Wing pair,Wing pair,双侧机翼
-Standard material,Standard material,标准材料
-Preformed stock,Preformed stock,预成型材料
-Standard fuselage,Standard fuselage,标准机身
-Modular sections,Modular sections,模块化分段
+Aluminum alloy,Aluminum alloy,铝合金
+Carbon fiber,Carbon fiber,碳纤维
+Modular fuselage,Modular fuselage,模块化机身
 Standard wing,Standard wing,标准机翼
-Built-up wing,Built-up wing,组合式机翼
+Supercritical wing,Supercritical wing,超临界机翼
 Saved selection,Saved selection,存档中的选项
 Productivity,Productivity,生产力
 Est. production time,Est. production time,预计生产工时

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ComponentTechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://resources/components/component_technology_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+technology_id = &"aw_r_wing_supercritical"
+component_id = &"wing"
+display_name = "Supercritical wing"
+cost_factor = 1.6
+work_hour_factor = 1.0
+wave_drag_onset_mach = 0.8
+data_note = "Fictional AW-R balance. Specialized tooling increases direct costs without changing standard hours."

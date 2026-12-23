@@ -9,4 +9,5 @@ component_id = &"wing"
 display_name = "Standard wing"
 cost_factor = 1.0
 work_hour_factor = 1.0
+wave_drag_onset_mach = 0.75
 data_note = "Neutral fictional AW-R prototype baseline."

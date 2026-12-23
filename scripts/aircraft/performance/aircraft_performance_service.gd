@@ -21,6 +21,7 @@ const CRUISE_METRICS := [
 	&"mach_number", &"true_airspeed_m_s", &"true_airspeed_km_h",
 	&"payload_mass_kg", &"fuel_mass_kg", &"total_mass_kg", &"weight_n", &"dynamic_pressure_pa",
 	&"lift_coefficient", &"parasite_drag_coefficient", &"induced_drag_coefficient",
+	&"wave_drag_coefficient", &"wave_drag_n",
 	&"total_drag_coefficient", &"parasite_drag_n", &"induced_drag_n", &"total_drag_n",
 	&"lift_to_drag_ratio", &"required_cruise_thrust_n", &"required_thrust_per_engine_n",
 	&"cruise_fuel_flow_kg_h", &"cruise_fuel_kg_km", &"cruise_fuel_kg_seat_km",
@@ -43,7 +44,7 @@ static func calculate(configuration: AircraftConfiguration, condition: AircraftF
 		Mass.loaded(condition, result)
 		Atmosphere.calculate(condition, result)
 		FlightSpeed.calculate(condition, result)
-		Aero.calculate(model, result)
+		Aero.calculate(configuration, model, result)
 		EngineModel.cruise(configuration.engine, result)
 		Fuel.calculate(result)
 	_mark_missing(result, CRUISE_METRICS)
@@ -59,7 +60,7 @@ static func _design(configuration: AircraftConfiguration, model: AircraftPerform
 	else:
 		Geometry.calculate(configuration.fuselage, configuration.wing, result)
 		EngineModel.installation(configuration.wing, configuration.engine, result)
-		Mass.empty(configuration.engine, model, result)
+		Mass.empty(configuration, model, result)
 	_mark_missing(result, DESIGN_METRICS)
 	return result
 

@@ -26,10 +26,12 @@ func exercise() -> bool:
 	var v := result.metrics
 	near(v.parasite_drag_n, 18698.368145817, "AW-R90 parasite force")
 	near(v.induced_drag_n, 4285.878446323, "AW-R90 induced force")
-	near(v.required_cruise_thrust_n, 22984.24659214, "AW-R90 required force")
-	near(v.cruise_fuel_flow_kg_h, 1172.196576199, "AW-R90 hourly cruise demand")
-	near(v.cruise_fuel_kg_km, 1.126678754516669, "AW-R90 kg/km")
-	near(v.cruise_fuel_kg_seat_km, 0.012518652827962988, "AW-R90 kg/seat-km")
+	near(v.wave_drag_coefficient, 0.002, "AW-R90 wave coefficient")
+	near(v.wave_drag_n, 2717.43947347, "AW-R90 wave force")
+	near(v.required_cruise_thrust_n, 25701.68606561, "AW-R90 required force")
+	near(v.cruise_fuel_flow_kg_h, 1310.78598935, "AW-R90 hourly cruise demand")
+	near(v.cruise_fuel_kg_km, 1.259886571844, "AW-R90 kg/km")
+	near(v.cruise_fuel_kg_seat_km, 0.013998739687, "AW-R90 kg/seat-km")
 	var traced := Service.calculate(design, condition, model, true)
 	check(traced.metrics == v and traced.intermediate_values == result.intermediate_values
 			and traced.warnings == result.warnings and traced.errors == result.errors
@@ -39,8 +41,20 @@ func exercise() -> bool:
 	for step in traced.steps:
 		check(not seen.has(step.id)
 				and step.depends_on.all(func(id): return seen.has(id)), "Ordered dependencies %s" % step.id)
+		if step.id in [&"mass.empty", &"aero.drag", &"aero.wave_drag"]:
+			check(step.validated and not step.formula.is_empty() and step.units.size() == step.outputs.size()
+					and step.sources.wing_technology == design.wing.technology.technology_id,
+					"Step metadata and isolated sources %s" % step.id)
+		if step.id == &"aero.wave_drag":
+			check(step.units.wave_drag_n == "N" and step.inputs.mach_number == v.mach_number,
+					"Wave input and output units")
+			check(step.outputs.wave_drag_onset_mach == 0.75 and step.outputs.wave_drag_factor == 20.0
+					and step.outputs.wave_drag_n == v.wave_drag_n, "Trace captures wave parameters and force")
+		if step.id == &"aero.drag":
+			check(&"aero.wave_drag" in step.depends_on, "Total drag depends on wave drag")
 		seen.append(step.id)
 		outputs.merge(step.outputs)
+	check(&"aero.wave_drag" in seen and &"aero.drag" in seen, "Wave drag included in trace")
 	check(outputs == v.merged(result.intermediate_values), "Captured values match actual outputs")
 	traced.metrics.clear()
 	traced.steps[0].outputs.clear()

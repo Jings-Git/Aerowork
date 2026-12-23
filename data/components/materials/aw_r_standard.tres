@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 material_id = &"aw_r_standard"
-display_name = "Standard material"
+display_name = "Aluminum alloy"
 cost_factor = 1.0
 work_hour_factor = 1.0
 data_note = "Neutral fictional AW-R prototype baseline."
